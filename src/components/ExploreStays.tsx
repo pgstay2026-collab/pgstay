@@ -92,7 +92,7 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
     return list
   }, [publishedStays, type, gender, budgetIdx, sort])
 
-  const shown = filtered.slice(0, visible)
+  const shown = filtered.slice(0, isAuthenticated ? visible : 3)
 
   const showCompareToast = (message: string) => {
     setToast({ msg: message, id: Date.now() })
@@ -264,7 +264,13 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
               return (
                 <article
                   key={stay.id}
-                  onClick={() => navigate(`/property/${stay.id}`)}
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      setLoginGateOpen(true)
+                      return
+                    }
+                    navigate(`/property/${stay.id}`)
+                  }}
                   className="group cursor-pointer flex flex-col overflow-hidden rounded-3xl border border-[#F0EBE2] bg-white shadow-xs hover:border-[#284B3C]/35 hover:shadow-md transition-all duration-300"
                 >
                   {/* Photo Container with Verified & Walk Badges */}
@@ -297,6 +303,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
+                        if (!isAuthenticated) {
+                          setLoginGateOpen(true)
+                          return
+                        }
                         toggleShortlist(stay.id)
                       }}
                       aria-pressed={saved}
@@ -320,7 +330,11 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                         </Link>
                         <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-white/80 truncate">
                           <MapPin size={11} className="text-[#D97757] shrink-0" />
-                          <span>{stay.area} • {stay.distance} km to gate</span>
+                          <span>
+                            {isAuthenticated
+                              ? `${stay.area} • ${stay.distance} km to gate`
+                              : 'Near MRU • Sign in for exact location'}
+                          </span>
                         </p>
                       </div>
 
@@ -376,7 +390,7 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                                   {tier.name.split(' ')[0]}
                                 </span>
                                 <span className="block font-['Allerta_Stencil',sans-serif] text-[11px] text-[#284B3C]">
-                                  ₹{formatINR(tier.price)}
+                                  {isAuthenticated ? `₹${formatINR(tier.price)}` : '₹••••'}
                                 </span>
                               </button>
                             )
@@ -389,15 +403,15 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                     <div className="pt-2 border-t border-[#F0EBE2] flex items-baseline justify-between">
                       <div>
                         <span className="font-['Allerta_Stencil',sans-serif] text-xl font-bold text-[#202722]">
-                          ₹{formatINR(selectedTier.price)}
+                          {isAuthenticated ? `₹${formatINR(selectedTier.price)}` : '₹••••'}
                         </span>
                         <span className="text-xs text-[#727A73] font-semibold"> / mo</span>
                         <span className="block text-[10px] text-[#D97757] font-bold">
-                          {selectedTier.name}
+                          {isAuthenticated ? selectedTier.name : 'Login to unlock tariff'}
                         </span>
                       </div>
                       <span className="text-[11px] font-semibold text-[#727A73]">
-                        Zero Brokerage
+                        {isAuthenticated ? 'Zero Brokerage' : 'Members Only'}
                       </span>
                     </div>
 
@@ -407,6 +421,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
+                          if (!isAuthenticated) {
+                            setLoginGateOpen(true)
+                            return
+                          }
                           handleCompare(stay.id, stay.name)
                         }}
                         aria-pressed={inCompare}
@@ -423,12 +441,16 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation()
+                          if (!isAuthenticated) {
+                            setLoginGateOpen(true)
+                            return
+                          }
                           onContact(stay)
                         }}
                         className="flex-1 h-9 rounded-xl bg-[#284B3C] hover:bg-[#203D32] text-white text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1 shadow-xs"
                       >
-                        <KeyRound size={12} />
-                        <span>Contact</span>
+                        {isAuthenticated ? <KeyRound size={12} /> : <Lock size={12} />}
+                        <span>{isAuthenticated ? 'Contact' : 'Unlock'}</span>
                       </button>
                     </div>
 
