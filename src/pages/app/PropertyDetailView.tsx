@@ -146,7 +146,7 @@ export default function PropertyDetailView() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-6 pb-36 lg:pb-24 lg:pt-8">
-        
+
         {/* ————— 1. TOP BAR & PROPERTY HEADER ————— */}
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
@@ -173,11 +173,10 @@ export default function PropertyDetailView() {
                 type="button"
                 onClick={() => toggleSave(stay.id)}
                 aria-label={isSaved ? 'Remove from saved' : 'Save to shortlist'}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition-all shadow-xs ${
-                  isSaved
-                    ? 'border-[#D97757] bg-[#D97757] text-white'
-                    : 'border-[#F0EBE2] bg-white text-[#202722] hover:border-[#284B3C]/30'
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition-all shadow-xs ${isSaved
+                  ? 'border-[#D97757] bg-[#D97757] text-white'
+                  : 'border-[#F0EBE2] bg-white text-[#202722] hover:border-[#284B3C]/30'
+                  }`}
               >
                 <Heart size={14} className={isSaved ? 'fill-white' : ''} />
                 <span>{isSaved ? 'Saved' : 'Shortlist'}</span>
@@ -254,10 +253,10 @@ export default function PropertyDetailView() {
 
         {/* ————— 3. EDITORIAL TWO-COLUMN LAYOUT ————— */}
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          
+
           {/* ————— LEFT MAIN AREA (8 COLS) ————— */}
           <div className="space-y-10 lg:col-span-8">
-            
+
             {/* Key Metrics Strip (Open editorial hairlines, zero boxes) */}
             <div className="grid grid-cols-2 gap-y-5 border-y border-[#E3E7E2] py-5 sm:grid-cols-4 sm:divide-x sm:divide-[#E3E7E2]">
               <div className="sm:pr-5">
@@ -309,11 +308,10 @@ export default function PropertyDetailView() {
                       key={tier.id}
                       type="button"
                       onClick={() => setSelectedTier(tier)}
-                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-left transition-all ${
-                        isSelected
-                          ? 'bg-white text-[#1C2E24] shadow-sm'
-                          : 'text-[#5C6A62] hover:text-[#1C2E24]'
-                      }`}
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-left transition-all ${isSelected
+                        ? 'bg-white text-[#1C2E24] shadow-sm'
+                        : 'text-[#5C6A62] hover:text-[#1C2E24]'
+                        }`}
                     >
                       <div>
                         <p className="text-[13px] font-extrabold">{tier.name}</p>
@@ -637,11 +635,10 @@ export default function PropertyDetailView() {
                         type="button"
                         onClick={() => setActivePhotoIdx(idx)}
                         aria-label={`View photo ${idx + 1}`}
-                        className={`relative size-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
-                          idx === activePhotoIdx
-                            ? 'border-[#D97757] opacity-100'
-                            : 'border-transparent opacity-55 hover:opacity-90'
-                        }`}
+                        className={`relative size-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${idx === activePhotoIdx
+                          ? 'border-[#D97757] opacity-100'
+                          : 'border-transparent opacity-55 hover:opacity-90'
+                          }`}
                       >
                         <img
                           src={img}
