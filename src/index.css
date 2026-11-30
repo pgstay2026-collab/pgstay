@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-stencil: "Allerta Stencil", "Manrope", ui-sans-serif, sans-serif;
+
+  /* Warm ivory scale */
+  --color-ivory-50: #fbf9f1;
+  --color-ivory-100: #f6f1e6;
+  --color-ivory-200: #ece6d6;
+  --color-ivory-300: #dfd5c0;
+  --color-ivory-400: #c9bc9f;
+
+  /* Forest green (pine) scale */
+  --color-pine-100: #e3ece4;
+  --color-pine-200: #bcd0c2;
+  --color-pine-300: #8fae9c;
+  --color-pine-400: #628a72;
+  --color-pine-500: #3d6a50;
+  --color-pine-600: #2a563f;
+  --color-pine-700: #1f4732;
+  --color-pine-800: #173627;
+  --color-pine-900: #122b20;
+  --color-pine-950: #0c1f16;
+
+  /* Muted terracotta accent */
+  --color-terra-100: #f6e7d8;
+  --color-terra-400: #d08a5b;
+  --color-terra-500: #c4713b;
+  --color-terra-600: #a8552c;
+  --color-terra-700: #8a4024;
+
+  --color-body: #3f4b3e;
+
+  --shadow-soft: 0 24px 60px -24px rgba(18, 43, 32, 0.35);
+  --shadow-card: 0 10px 30px -14px rgba(18, 43, 32, 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--color-terra-500);
+  color: var(--color-ivory-50);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terra-500);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Subtle dot grid for light sections */
+.texture-dots {
+  background-image: radial-gradient(rgba(23, 54, 39, 0.14) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
+
+/* Fine film grain overlay for dark sections */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Hand-drawn underline flourish */
+.underline-squiggle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 22' fill='none'%3E%3Cpath d='M4 14.5C48 6.5 96 5.5 118 9c24 3.8 52 2.2 98-4' stroke='%23c4713b' stroke-width='6' stroke-linecap='round' opacity='0.9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.32em;
+  padding-bottom: 0.18em;
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+/* Slow rotation for the circular badge */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 36s linear infinite;
+}
