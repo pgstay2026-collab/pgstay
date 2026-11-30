@@ -1,147 +1,300 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import {
+  ChevronDown,
+  GraduationCap,
+  Heart,
+  Home,
+  MapPin,
+  Search,
+  SlidersHorizontal,
+  Star,
+} from 'lucide-react'
 
-/**
- * HOW IT WORKS — an editorial, journal-like sequence rather than three cards.
- * One connected hand-drawn path runs beneath the three stages on desktop;
- * on mobile the path becomes a vertical hairline with staggered content.
- */
+const STEPS = [
+  {
+    icon: MapPin,
+    title: '1. Search Nearby',
+    description: 'Find hostels & PGs near your college or location.',
+  },
+  {
+    icon: SlidersHorizontal,
+    title: '2. Compare Options',
+    description: 'Check amenities, ratings and prices.',
+  },
+  {
+    icon: Home,
+    title: '3. Book & Stay',
+    description: 'Connect with owners and secure your stay.',
+  },
+]
+
+const FILTER_CHIPS = [
+  { label: 'Hostels', active: true },
+  { label: 'PGs', active: false },
+  { label: 'Food', active: false },
+  { label: 'AC', active: false },
+  { label: 'More', active: false, hasDropdown: true },
+]
+
 export default function HowItWorks() {
-  const stages = [
-    {
-      num: '01',
-      title: 'Discover',
-      copy: 'Explore hostels and PGs around MRU.',
-      detail: 'Every verified property near campus — photos, rents and real distances from the main gate — in one place.',
-    },
-    {
-      num: '02',
-      title: 'Compare',
-      copy: 'Evaluate prices, room options, distance, and facilities.',
-      detail: 'Line up to three stays side by side. Rent, food, Wi-Fi, laundry — the honest picture before you decide.',
-    },
-    {
-      num: '03',
-      title: 'Connect',
-      copy: 'Contact the property that suits you.',
-      detail: 'One tap from your YAHIN account reaches the property manager. Visit, confirm, and move in.',
-    },
-  ]
+  const cardRef = useRef<HTMLDivElement>(null)
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, -2]), {
+    stiffness: 180,
+    damping: 22,
+  })
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, 1]), {
+    stiffness: 180,
+    damping: 22,
+  })
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return
+    const rect = cardRef.current.getBoundingClientRect()
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5)
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5)
+  }
+
+  const handleMouseLeave = () => {
+    mouseX.set(0)
+    mouseY.set(0)
+  }
 
   return (
-    <section id="how-it-works" className="relative overflow-hidden bg-ivory-100 py-16 sm:py-20 lg:py-24">
-      {/* Ghost numeral watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[-1.5rem] top-6 select-none font-stencil text-[9rem] leading-none text-pine-900/[0.045] sm:text-[13rem] lg:text-[15rem]"
-      >
-        123
-      </div>
+    <section
+      id="how-it-works"
+      className="relative overflow-hidden bg-[#F7F7F3] py-16 sm:py-20 lg:py-24"
+    >
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
+        {/* ————— LEFT COLUMN ————— */}
+        <div>
+          {/* Pill Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45 }}
+            className="inline-flex items-center gap-2 rounded-full bg-[#E1EAE2] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#233B2E]"
+          >
+            <span className="size-2 rounded-full bg-[#223D2F]" />
+            <span>How it works</span>
+          </motion.div>
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6">
-        {/* ————— Header: editorial split ————— */}
-        <div className="grid grid-cols-1 gap-6 border-b border-pine-900/12 pb-10 md:grid-cols-12 md:items-end md:gap-10">
-          <div className="md:col-span-8">
-            <p className="flex items-center gap-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.3em] text-terra-600">
-              <span className="inline-block size-1.5 rounded-full bg-terra-500" />
-              A better way to find your stay
-            </p>
-            <h2 className="mt-4 max-w-2xl font-stencil text-[2.1rem] leading-[1.08] text-pine-900 sm:text-5xl sm:leading-[1.04]">
-              Three steps closer<br />
-              to your <span className="text-pine-600">new place.</span>
-            </h2>
-          </div>
-          <p className="md:col-span-4 md:pb-2 md:text-right">
-            <span className="text-[12px] font-semibold leading-6 text-body/75">
-              No broker chains. No forwarded PDFs.<br className="hidden md:block" />
-              Just the straight path from search to your key.
+          {/* Headline */}
+          <motion.h2
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, delay: 0.06 }}
+            className="mt-5 font-sans text-[2.2rem] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#1C2E24] sm:text-[2.85rem] lg:text-[3.1rem]"
+          >
+            Find Your Perfect
+            <br />
+            Stay in{' '}
+            <span className="relative inline-block italic text-[#325742]">
+              3 Simple Steps
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 20"
+                fill="none"
+                className="pointer-events-none absolute -bottom-2 left-0 h-3.5 w-full"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M4 14C96 4 218 4 316 12"
+                  stroke="#325742"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </svg>
             </span>
-          </p>
+          </motion.h2>
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="mt-5 max-w-[440px] text-[15.5px] leading-[1.6] text-[#4F5D55]"
+          >
+            From search to stay, PGStay makes it effortless to find the right
+            accommodation near you.
+          </motion.p>
+
+          {/* 3 Horizontal Steps */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="relative mt-10 grid grid-cols-1 gap-7 sm:grid-cols-3 sm:gap-5"
+          >
+            {/* Subtle connecting lines between icon boxes on desktop */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-14 right-14 top-6 hidden h-px bg-[#DCE5DD] sm:block"
+            />
+
+            {STEPS.map(({ icon: Icon, title, description }) => (
+              <div key={title} className="relative z-10 flex flex-col items-start">
+                <div className="flex size-12 items-center justify-center rounded-2xl bg-[#E1EAE2] text-[#223D2F] ring-4 ring-[#F7F7F3]">
+                  <Icon size={20} strokeWidth={2} />
+                </div>
+                <h3 className="mt-4 text-[15px] font-extrabold text-[#1C2E24]">
+                  {title}
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-[1.55] text-[#5C6A62]">
+                  {description}
+                </p>
+              </div>
+            ))}
+          </motion.div>
         </div>
 
-        {/* ————— The journey ————— */}
-        <div className="relative mt-12 md:mt-16">
-          {/* Connecting path — desktop: a long hand-drawn undulating line across all three stages */}
+        {/* ————— RIGHT COLUMN : 3D INTERACTIVE UI PREVIEW CARD ————— */}
+        <motion.div
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          style={{ perspective: 1200 }}
+          className="relative mx-auto w-full max-w-[470px]"
+        >
+          {/* Soft organic sage blob behind the 3D card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-6 rounded-[45%_55%_50%_50%/50%_45%_55%_50%] bg-[#E4ECE6]/75"
+          />
+
+          {/* 3 tiny radiating accent strokes top-right */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1200 120"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute left-0 top-[4.4rem] hidden h-24 w-full lg:block"
+            viewBox="0 0 40 40"
             fill="none"
+            className="pointer-events-none absolute -right-4 -top-7 z-20 size-9 text-[#223D2F]"
           >
             <path
-              d="M30 84 C 180 30, 300 96, 420 56 S 660 30, 780 70 S 1010 96, 1170 44"
-              stroke="#1f4732"
-              strokeOpacity="0.35"
-              strokeWidth="2.2"
+              d="M8 28L12 10M18 30L28 16M25 35L37 29"
+              stroke="currentColor"
+              strokeWidth="2.5"
               strokeLinecap="round"
-              strokeDasharray="1 14"
             />
-            {/* Pencil dots at each station */}
-            <circle cx="210" cy="52" r="5" fill="#c4713b" />
-            <circle cx="600" cy="44" r="5" fill="#c4713b" />
-            <circle cx="990" cy="72" r="5" fill="#c4713b" />
           </svg>
 
-          {/* Connecting hairline — mobile: vertical thread down the left rail */}
-          <div aria-hidden="true" className="absolute bottom-8 left-[1.35rem] top-4 w-px bg-pine-800/15 lg:hidden" />
-
-          <ol className="grid grid-cols-1 gap-y-10 lg:grid-cols-3 lg:gap-x-12">
-            {stages.map((stage, i) => (
-              <motion.li
-                key={stage.num}
-                initial={{ opacity: 0, y: 34 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 0.6, delay: i * 0.14 }}
-                className={`relative flex gap-5 pl-14 lg:block lg:pl-0 ${
-                  i === 1 ? 'lg:mt-20' : i === 2 ? 'lg:mt-40' : ''
-                }`}
-              >
-                {/* Mobile station dot on the vertical thread */}
-                <span aria-hidden="true" className="absolute left-[0.83rem] top-2 flex size-[1.05rem] items-center justify-center lg:hidden">
-                  <span className="absolute size-full rounded-full border border-terra-500/60" />
-                  <span className="size-[0.45rem] rounded-full bg-terra-500" />
-                </span>
-
-                {/* Stage marker: big stencil numeral + word */}
-                <div className="flex items-baseline gap-4">
-                  <span className="font-stencil text-[4.5rem] leading-none text-pine-800/90 sm:text-8xl lg:text-[6.5rem]">
-                    {stage.num}
-                  </span>
-                  <span aria-hidden="true" className="mb-1 hidden h-px grow bg-pine-800/15 lg:block" />
-                </div>
-
-                <div className="mt-1 lg:mt-4 lg:max-w-xs">
-                  <h3 className="font-stencil text-[1.65rem] leading-none text-pine-900 sm:text-3xl">
-                    {stage.title}
-                  </h3>
-                  <p className="mt-2.5 text-[13.5px] font-bold leading-snug text-pine-800">
-                    {stage.copy}
-                  </p>
-                  <p className="mt-2 hidden text-[12px] font-medium leading-6 text-body/75 sm:block">
-                    {stage.detail}
-                  </p>
-                </div>
-              </motion.li>
-            ))}
-          </ol>
-
-          {/* Hand-drawn arrow leaving the last stage toward the CTA */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 220 90"
-            fill="none"
-            className="pointer-events-none absolute -bottom-2 right-4 hidden w-36 rotate-[8deg] lg:block"
+          {/* 3D Tilted Card */}
+          <motion.div
+            style={{
+              rotateX,
+              rotateY,
+              rotateZ: 1.5,
+              transformStyle: 'preserve-3d',
+            }}
+            className="relative z-10 rounded-[1.85rem] border border-[#DCE5DD] bg-white p-4 shadow-[14px_26px_55px_-14px_rgba(20,40,30,0.22),-3px_2px_0_#E3EAE4]"
           >
-            <path d="M12 12 C 80 60, 140 56, 196 34" stroke="#c4713b" strokeOpacity="0.85" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0.5 9" />
-            <path d="M182 22 L 200 33 L 184 44" stroke="#c4713b" strokeOpacity="0.9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+            {/* Mini Search Bar */}
+            <div className="flex items-center justify-between gap-2 rounded-full border border-[#E5EAE6] bg-[#FAFBF9] px-3.5 py-2 text-[12px]">
+              <div className="flex items-center gap-2 text-[#6C7A72]">
+                <Search size={14} className="text-[#223D2F]" />
+                <span>Search near you...</span>
+              </div>
+              <div className="flex items-center gap-1.5 border-l border-[#E5EAE6] pl-2.5 font-semibold text-[#1C2E24]">
+                <MapPin size={13} className="text-[#223D2F]" />
+                <span>Hyderabad</span>
+                <ChevronDown size={13} className="text-[#5C6A62]" />
+              </div>
+            </div>
 
-        {/* ————— Closing micro-line ————— */}
-        <p className="mt-12 border-t border-pine-900/12 pt-6 text-center text-[11px] font-extrabold uppercase tracking-[0.28em] text-body/60 lg:mt-16">
-          Search <span className="text-terra-600">→</span> Shortlist <span className="text-terra-600">→</span> Step inside
-        </p>
+            {/* Filter Chips */}
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {FILTER_CHIPS.map((chip) => (
+                <span
+                  key={chip.label}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold ${
+                    chip.active
+                      ? 'bg-[#223D2F] text-white'
+                      : 'bg-[#F1F4F1] text-[#3B4A41]'
+                  }`}
+                >
+                  <span>{chip.label}</span>
+                  {chip.hasDropdown && <ChevronDown size={11} />}
+                </span>
+              ))}
+            </div>
+
+            {/* Preview Photo */}
+            <div className="relative mt-3 overflow-hidden rounded-2xl">
+              <img
+                src="/images/stay-1.jpg"
+                alt="Sri Sai Premium Hostel"
+                className="aspect-[16/9.5] w-full object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-xs"
+              >
+                <Heart size={15} />
+              </span>
+            </div>
+
+            {/* Property Details */}
+            <div className="mt-3.5 flex items-start justify-between gap-3 px-1">
+              <div>
+                <h3 className="text-[15.5px] font-extrabold text-[#1C2E24]">
+                  Sri Sai Premium Hostel
+                </h3>
+                <p className="mt-1 flex items-center gap-1 text-[12px] text-[#4F5D55]">
+                  <Star size={13} className="fill-[#EAB308] text-[#EAB308]" />
+                  <span className="font-bold text-[#1C2E24]">4.6</span>
+                  <span>(1.2k reviews)</span>
+                </p>
+                <p className="mt-0.5 flex items-center gap-1 text-[12px] text-[#4F5D55]">
+                  <MapPin size={13} className="text-[#223D2F]" />
+                  <span>1.2 km • Near MRU</span>
+                </p>
+              </div>
+              <div className="text-right">
+                <span className="text-[18px] font-extrabold text-[#1C2E24]">
+                  ₹7,500
+                </span>
+                <span className="text-[12px] font-medium text-[#5C6A62]">
+                  {' '}
+                  /mo
+                </span>
+              </div>
+            </div>
+
+            {/* Amenity Pills */}
+            <div className="mt-3 flex items-center gap-1.5 px-1 pb-1">
+              {['AC Rooms', 'Wi-Fi', 'Mess'].map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-md bg-[#F1F4F1] px-2.5 py-1 text-[11px] font-semibold text-[#4F5D55]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            {/* Floating 3D Parallax Badge */}
+            <div
+              style={{ transform: 'translateZ(36px)' }}
+              className="relative z-20 -mt-3 ml-auto mr-1 inline-flex items-center gap-2.5 rounded-2xl border border-[#DCE5DD] bg-[#EEF3EE] px-4 py-2.5 shadow-[8px_16px_32px_-10px_rgba(20,40,30,0.22)] sm:absolute sm:-bottom-5 sm:-right-6 sm:mt-0"
+            >
+              <GraduationCap size={20} className="text-[#223D2F]" />
+              <div className="text-[12px] font-bold leading-tight text-[#1C2E24]">
+                <p>Trusted by</p>
+                <p>10K+ Students</p>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   )

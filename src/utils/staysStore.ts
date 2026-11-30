@@ -49,7 +49,7 @@ export interface PlatformReport {
   isSampleData: boolean
 }
 
-const STAYS_KEY = 'yahin_shared_stays_v1'
+const STAYS_KEY = 'yahin_shared_stays_v2'
 const ACTIVITIES_KEY = 'yahin_admin_activities_v1'
 const VERIFICATIONS_KEY = 'yahin_verification_history_v1'
 const REPORTS_KEY = 'yahin_platform_reports_v1'

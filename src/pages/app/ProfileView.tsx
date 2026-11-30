@@ -1,24 +1,32 @@
-import React, { useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Check,
-  CheckCircle2,
-  Edit3,
-  Mail,
-  Phone,
-  GraduationCap,
-  Sparkles,
-  LogOut,
-  RotateCcw,
   ArrowRight,
-  Bookmark,
-  Scale,
+  BedDouble,
+  Bell,
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  Heart,
+  IndianRupee,
+  LogOut,
+  Mail,
   MapPin,
-  SlidersHorizontal,
-  AlertCircle,
+  Menu,
+  MessageSquare,
+  Pencil,
+  Settings,
+  ShieldCheck,
+  Star,
+  User,
+  Utensils,
   X,
 } from 'lucide-react'
+import Logo from '../../components/Logo'
 import {
   useUserProfile,
   useStayPreferences,
@@ -26,643 +34,1170 @@ import {
   type StayPreferences,
 } from '../../utils/userProfile'
 import { useSavedStays } from '../../utils/savedStays'
-import { useComparedStays } from '../../utils/compareStays'
-import { BrushstrokeAccent } from '../../components/common/BrushstrokeAccent'
+import { useStays } from '../../utils/staysStore'
+import { clearAuthSession, useAuthSession } from '../../utils/authSession'
 
-const AVATAR_PALETTES = [
-  { name: 'Forest Green', bg: '#284B3C', text: '#F7F7F3' },
-  { name: 'Terracotta', bg: '#C4713B', text: '#FFFFFF' },
-  { name: 'Sage Green', bg: '#4A6B5B', text: '#FFFFFF' },
-  { name: 'Deep Moss', bg: '#173627', text: '#E3ECE4' },
+type SidebarTab =
+  | 'profile'
+  | 'saved'
+  | 'bookings'
+  | 'notifications'
+  | 'settings'
+
+const SIDEBAR_ITEMS: Array<{
+  id: SidebarTab
+  label: string
+  icon: typeof User
+}> = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'saved', label: 'Saved Properties', icon: Heart },
+  { id: 'bookings', label: 'My Bookings', icon: Calendar },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
+
+const BUDGET_LABELS: Record<StayPreferences['budgetRange'], string> = {
+  '3k-8k': '₹3,000 – ₹8,000 / month',
+  'under-8k': 'Under ₹8,000 / month',
+  '8k-12k': '₹8,000 – ₹12,000 / month',
+  '12k-plus': 'Above ₹12,000 / month',
+  flexible: 'Flexible',
+}
+
+const SAMPLE_BOOKINGS = [
+  {
+    id: 'bk-1',
+    stayId: 'sri-sai-premium-hostel',
+    stayName: 'Sri Sai Premium Hostel',
+    area: 'Maisammaguda, Near MRU',
+    visitDate: 'Tomorrow, 4:30 PM',
+    roomType: 'Double Sharing (AC)',
+    status: 'Confirmed',
+    image: '/images/stay-1.jpg',
+  },
+  {
+    id: 'bk-2',
+    stayId: 'deccan-scholar-residency',
+    stayName: 'Deccan Scholar Residency',
+    area: 'MRU Main Gate Road',
+    visitDate: 'Saturday, 11:00 AM',
+    roomType: 'Private Single',
+    status: 'Pending Owner Reply',
+    image: '/images/stay-3.jpg',
+  },
+]
+
+const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'n-1',
+    title: 'Visit Confirmed — Sri Sai Premium Hostel',
+    detail: 'Your campus visit slot for tomorrow at 4:30 PM has been confirmed.',
+    time: '1 hour ago',
+    unread: true,
+  },
+  {
+    id: 'n-2',
+    title: 'Price Drop Alert',
+    detail: 'Deccan Scholar Residency reduced Double Sharing rent by ₹500/mo.',
+    time: 'Yesterday',
+    unread: true,
+  },
+  {
+    id: 'n-3',
+    title: 'MRU 2026–27 Verification Complete',
+    detail: '340+ beds within 2 km of MRU are now verified for the new semester.',
+    time: '3 days ago',
+    unread: false,
+  },
 ]
 
 export default function ProfileView() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuthSession()
   const [profile, updateProfile, resetProfile] = useUserProfile()
-  const [prefs, updatePreferences] = useStayPreferences()
-  const [savedIds] = useSavedStays()
-  const [comparedIds] = useComparedStays()
 
-  // Editing state for Personal Details
-  const [isEditing, setIsEditing] = useState(false)
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login?redirect=/profile', { replace: true })
+    }
+  }, [isAuthenticated, navigate])
+  const [prefs, updatePreferences] = useStayPreferences()
+  const [savedIds, toggleSave] = useSavedStays()
+  const [stays] = useStays()
+
+  const [activeTab, setActiveTab] = useState<SidebarTab>('profile')
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false)
+
+  // Modals
+  const [editModalOpen, setEditModalOpen] = useState(false)
+  const [prefModalOpen, setPrefModalOpen] = useState(false)
+  const [supportModalOpen, setSupportModalOpen] = useState(false)
+
+  // Edit Profile form state
   const [nameInput, setNameInput] = useState(profile.name)
   const [emailInput, setEmailInput] = useState(profile.email)
-  const [phoneInput, setPhoneInput] = useState(profile.phone)
-  const [selectedColor, setSelectedColor] = useState(profile.avatarColor)
-  const [validationError, setValidationError] = useState<string | null>(null)
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [collegeInput, setCollegeInput] = useState(profile.university)
+  const [locationInput, setLocationInput] = useState(
+    profile.location || 'Hyderabad, Telangana'
+  )
 
-  // Feedback toast for preference updates
-  const [prefSaveToast, setPrefSaveToast] = useState(false)
-
-  // Sign out confirmation dialog
-  const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false)
-
-  const handleStartEditing = () => {
-    setNameInput(profile.name)
-    setEmailInput(profile.email)
-    setPhoneInput(profile.phone)
-    setSelectedColor(profile.avatarColor)
-    setValidationError(null)
-    setIsEditing(true)
-  }
-
-  const handleSaveDetails = (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!nameInput.trim()) {
-      setValidationError('Please enter your full name')
-      return
-    }
-
-    if (!emailInput.trim() || !emailInput.includes('@')) {
-      setValidationError('Please enter a valid student email address')
-      return
-    }
-
-    setValidationError(null)
-    setSaveStatus('saving')
-
-    setTimeout(() => {
-      updateProfile({
-        name: nameInput.trim(),
-        email: emailInput.trim(),
-        phone: phoneInput.trim(),
-        avatarColor: selectedColor,
-      })
-      setSaveStatus('saved')
-      setIsEditing(false)
-
-      setTimeout(() => setSaveStatus('idle'), 2200)
-    }, 250)
-  }
-
-  const handlePreferenceChange = (partial: Partial<StayPreferences>) => {
-    updatePreferences(partial)
-    setPrefSaveToast(true)
-    setTimeout(() => setPrefSaveToast(false), 2000)
-  }
-
-  const handleSignOut = () => {
-    setIsSignOutModalOpen(false)
-    navigate('/login')
-  }
+  // Notifications & Settings state
+  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
+  const [emailAlerts, setEmailAlerts] = useState(true)
+  const [priceDrops, setPriceDrops] = useState(true)
+  const [supportMsg, setSupportMsg] = useState('')
+  const [supportSent, setSupportSent] = useState(false)
 
   const initials = getInitials(profile.name)
+  const firstInitial = initials.charAt(0) || 'P'
 
-  const budgetOptions: { id: StayPreferences['budgetRange']; label: string; sub: string; rangeText: string }[] = [
-    { id: 'under-8k', label: 'Under ₹8k', sub: 'Budget Friendly', rangeText: 'Up to ₹8,000 / mo' },
-    { id: '8k-12k', label: '₹8k – ₹12k', sub: 'Campus Average', rangeText: '₹8,000 to ₹12,000 / mo' },
-    { id: '12k-plus', label: '₹12k+', sub: 'Premium & Solo', rangeText: '₹12,000+ / mo' },
-    { id: 'flexible', label: 'Flexible', sub: 'All Stays', rangeText: 'Any Budget' },
-  ]
+  const savedStays = stays.filter((s) => savedIds.includes(s.id))
+  const unreadCount = notifications.filter((n) => n.unread).length
 
-  const roomOptions: { id: StayPreferences['roomArrangement']; label: string; description: string }[] = [
-    { id: 'Single', label: 'Private Single', description: 'Personal room & study desk' },
-    { id: '2-Sharing', label: '2-Sharing', description: 'Balanced space & affordability' },
-    { id: '3-Sharing', label: '3-Sharing', description: 'Social & cost-effective' },
-    { id: 'Any', label: 'Any Arrangement', description: 'Show all configurations' },
-  ]
+  const openEditProfile = () => {
+    setNameInput(profile.name)
+    setEmailInput(profile.email)
+    setCollegeInput(profile.university)
+    setLocationInput(profile.location || 'Hyderabad, Telangana')
+    setEditModalOpen(true)
+  }
+
+  const handleSaveProfile = (e: FormEvent) => {
+    e.preventDefault()
+    if (!nameInput.trim() || !emailInput.trim()) return
+    updateProfile({
+      name: nameInput.trim(),
+      email: emailInput.trim(),
+      university: collegeInput.trim() || 'Malla Reddy University (MRU)',
+      location: locationInput.trim() || 'Hyderabad, Telangana',
+    })
+    setEditModalOpen(false)
+  }
+
+  const handleSupportSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!supportMsg.trim()) return
+    setSupportSent(true)
+    setTimeout(() => {
+      setSupportSent(false)
+      setSupportMsg('')
+      setSupportModalOpen(false)
+    }, 1200)
+  }
+
+  const markAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+  }
+
+  const SidebarContent = () => (
+    <div className="flex h-full flex-col justify-between p-5">
+      <div>
+        {/* Brand */}
+        <div className="px-2 pb-6 pt-1">
+          <Logo variant="dark" markSize={32} />
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="space-y-1.5" aria-label="Profile navigation">
+          {SIDEBAR_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(id)
+                  setMobileNavOpen(false)
+                }}
+                className={`relative flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold transition-all ${
+                  active
+                    ? 'bg-[#E8EFE9] font-bold text-[#1C2E24]'
+                    : 'text-[#4F5D55] hover:bg-[#EFEFE9] hover:text-[#1C2E24]'
+                }`}
+              >
+                {active && (
+                  <span className="absolute -left-5 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[#223D2F]" />
+                )}
+                <Icon
+                  size={18}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  className={active ? 'text-[#223D2F]' : 'text-[#5C6A62]'}
+                />
+                <span>{label}</span>
+                {id === 'notifications' && unreadCount > 0 && (
+                  <span className="ml-auto flex size-5 items-center justify-center rounded-full bg-[#223D2F] text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </nav>
+      </div>
+
+      {/* Need Help Card */}
+      <div className="mt-6 rounded-2xl border border-[#E5EAE6] bg-[#EEF3EE] p-4 text-center">
+        {/* Minimal houses & trees illustration */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 140 52"
+          fill="none"
+          className="mx-auto mb-2.5 h-12 w-32"
+        >
+          <path d="M10 46H130" stroke="#9DB2A3" strokeWidth="1.5" strokeLinecap="round" />
+          <rect x="34" y="24" width="22" height="22" rx="2" fill="#C7D6CB" />
+          <path d="M31 25L45 14L59 25H31Z" fill="#7C9885" />
+          <rect x="60" y="18" width="26" height="28" rx="2" fill="#DCE6DF" />
+          <path d="M57 19L73 8L89 19H57Z" fill="#466854" />
+          <rect x="69" y="34" width="8" height="12" rx="1" fill="#223D2F" />
+          <circle cx="24" cy="34" r="7" fill="#8EAD97" />
+          <rect x="23" y="39" width="2" height="7" fill="#5D7765" />
+          <circle cx="104" cy="31" r="8" fill="#7A9B84" />
+          <rect x="103" y="37" width="2" height="9" fill="#5D7765" />
+        </svg>
+
+        <h3 className="text-[14px] font-extrabold text-[#1C2E24]">Need Help?</h3>
+        <p className="mt-0.5 text-[12px] leading-snug text-[#5C6A62]">
+          Our support team is here for you.
+        </p>
+        <button
+          type="button"
+          onClick={() => setSupportModalOpen(true)}
+          className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#223D2F] px-4 py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#192F24]"
+        >
+          <span>Contact Us</span>
+          <ArrowRight size={13} />
+        </button>
+      </div>
+    </div>
+  )
 
   return (
-    <div className="relative min-h-[calc(100vh-76px)] bg-[#F7F7F3] text-[#202722] selection:bg-[#E8EFE8] selection:text-[#284B3C]">
-      {/* Visual Signature: Painterly ambient watercolor wash in top corner */}
-      <div className="absolute top-0 right-0 w-[520px] h-[340px] overflow-hidden pointer-events-none opacity-45 z-0">
-        <BrushstrokeAccent variant="wash" color="sage" className="w-full h-full" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-8 pb-24 lg:pt-12">
-        {/* Floating toast notification for quick preference updates */}
-        <AnimatePresence>
-          {(saveStatus === 'saved' || prefSaveToast) && (
-            <motion.div
-              initial={{ opacity: 0, y: -16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -16, scale: 0.96 }}
-              className="fixed top-24 right-6 z-50 flex items-center gap-2.5 rounded-full bg-[#284B3C] px-5 py-2.5 text-xs font-semibold text-[#F7F7F3] shadow-lg"
-            >
-              <Check className="size-3.5 text-[#A8C2B3]" strokeWidth={2.5} />
-              <span>Preferences updated</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* ————— ASYMMETRICAL MASTHEAD ————— */}
-        <header className="mb-12 border-b border-[#F0EBE2] pb-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EFE8] text-[#284B3C] text-[11px] font-bold tracking-widest uppercase mb-3">
-                <Sparkles className="size-3 text-[#284B3C]" />
-                <span>Student Residency Dossier</span>
-              </div>
-
-              <h1 className="font-['Allerta_Stencil',sans-serif] text-3xl sm:text-4xl lg:text-[2.85rem] tracking-tight text-[#202722] leading-[1.12]">
-                Your Space,{' '}
-                <span className="relative inline-block text-[#284B3C]">
-                  Defined.
-                  <BrushstrokeAccent
-                    variant="underline"
-                    color="coral"
-                    className="absolute -bottom-2 left-0 w-full h-3.5"
-                  />
-                </span>
-              </h1>
-
-              <p className="mt-3 text-sm sm:text-base text-[#727A73] max-w-xl font-normal leading-relaxed">
-                Personal details and housing criteria calibrated for your daily commute to MRU, Hyderabad.
-              </p>
-            </div>
-
-            {/* Seamless Curated Shortcuts */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <Link
-                to="/saved"
-                className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#F0EBE2] hover:border-[#284B3C]/30 transition-all text-xs font-semibold text-[#202722] shadow-[0_2px_8px_-4px_rgba(32,39,34,0.08)]"
-              >
-                <Bookmark className="size-3.5 text-[#284B3C] group-hover:scale-110 transition-transform" />
-                <span>Shortlist</span>
-                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#E8EFE8] text-[#284B3C] text-[10px] font-bold">
-                  {savedIds.length}
-                </span>
-              </Link>
-
-              <Link
-                to="/compare"
-                className="group flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#F0EBE2] hover:border-[#284B3C]/30 transition-all text-xs font-semibold text-[#202722] shadow-[0_2px_8px_-4px_rgba(32,39,34,0.08)]"
-              >
-                <Scale className="size-3.5 text-[#D97757] group-hover:scale-110 transition-transform" />
-                <span>Compare</span>
-                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[#F0EBE2] text-[#202722] text-[10px] font-bold">
-                  {comparedIds.length}
-                </span>
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        {/* ————— ASYMMETRICAL EDITORIAL GRID ————— */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          
-          {/* ————— LEFT COLUMN: STUDENT IDENTITY & CONTEXT (4.5 / 12) ————— */}
-          <aside className="lg:col-span-5 space-y-8">
-            
-            {/* Identity Showcase: Typographic, not a big white box */}
-            <div className="relative">
-              {/* Subtle stroke accent near the identity area */}
-              <div className="absolute -top-6 -left-4 w-32 h-16 pointer-events-none opacity-30">
-                <BrushstrokeAccent variant="swoosh" color="forest" className="w-full h-full" />
-              </div>
-
-              <div className="relative bg-white rounded-3xl p-7 border border-[#F0EBE2] shadow-[0_4px_24px_-10px_rgba(32,39,34,0.06)]">
-                
-                {/* Header Row: Avatar Token & Edit Toggle */}
-                <div className="flex items-start justify-between mb-6">
-                  <div className="relative">
-                    <div
-                      className="size-16 sm:size-18 rounded-2xl flex items-center justify-center text-xl font-bold font-['Allerta_Stencil',sans-serif] shadow-sm transition-colors"
-                      style={{ backgroundColor: profile.avatarColor, color: '#F7F7F3' }}
-                    >
-                      {initials}
-                    </div>
-                  </div>
-
-                  {!isEditing ? (
-                    <button
-                      type="button"
-                      onClick={handleStartEditing}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-[#284B3C] bg-[#E8EFE8] hover:bg-[#284B3C] hover:text-white transition-colors"
-                    >
-                      <Edit3 className="size-3" />
-                      <span>Edit Info</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setIsEditing(false)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold text-[#727A73] bg-[#F0EBE2] hover:text-[#202722] transition-colors"
-                    >
-                      <X className="size-3" />
-                      <span>Cancel</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* View State: Crisp Typographic Hierarchy */}
-                {!isEditing ? (
-                  <div className="space-y-5">
-                    <div>
-                      <h2 className="text-2xl font-bold tracking-tight text-[#202722]">
-                        {profile.name}
-                      </h2>
-                      <div className="flex items-center gap-1.5 mt-1 text-xs font-semibold text-[#727A73]">
-                        <GraduationCap className="size-3.5 text-[#284B3C]" />
-                        <span>{profile.university}</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#F0EBE2] space-y-3.5 text-xs">
-                      <div>
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73]/80">
-                          Student Email
-                        </span>
-                        <div className="mt-1 flex items-center gap-2 font-medium text-[#202722]">
-                          <Mail className="size-3.5 text-[#284B3C] shrink-0" />
-                          <span className="truncate">{profile.email}</span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73]/80">
-                          Contact Phone
-                        </span>
-                        <div className="mt-1 flex items-center gap-2 font-medium text-[#202722]">
-                          <Phone className="size-3.5 text-[#284B3C] shrink-0" />
-                          <span>{profile.phone}</span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73]/80">
-                          Student ID
-                        </span>
-                        <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#202722]">
-                          <span className="px-2 py-0.5 rounded bg-[#F7F7F3] border border-[#F0EBE2]">
-                            {profile.studentId}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Compact Inline Edit Form */
-                  <form onSubmit={handleSaveDetails} className="space-y-4 pt-1">
-                    {validationError && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">
-                        <AlertCircle className="size-4 shrink-0" />
-                        <span>{validationError}</span>
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73] mb-1">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        value={nameInput}
-                        onChange={(e) => setNameInput(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2] text-xs font-medium text-[#202722] focus:outline-none focus:border-[#284B3C] focus:bg-white"
-                        placeholder="e.g. Aarav Sharma"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73] mb-1">
-                        Student Email
-                      </label>
-                      <input
-                        type="email"
-                        value={emailInput}
-                        onChange={(e) => setEmailInput(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2] text-xs font-medium text-[#202722] focus:outline-none focus:border-[#284B3C] focus:bg-white"
-                        placeholder="name@mru.edu.in"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73] mb-1">
-                        Phone Number
-                      </label>
-                      <input
-                        type="tel"
-                        value={phoneInput}
-                        onChange={(e) => setPhoneInput(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2] text-xs font-medium text-[#202722] focus:outline-none focus:border-[#284B3C] focus:bg-white"
-                        placeholder="+91 98000 00000"
-                      />
-                    </div>
-
-                    {/* Avatar Accent Palette */}
-                    <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#727A73] mb-2">
-                        Profile Token Color
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {AVATAR_PALETTES.map((color) => (
-                          <button
-                            key={color.bg}
-                            type="button"
-                            onClick={() => setSelectedColor(color.bg)}
-                            className={`size-6 rounded-full transition-transform ${
-                              selectedColor === color.bg
-                                ? 'scale-125 ring-2 ring-offset-2 ring-[#284B3C]'
-                                : 'hover:scale-110'
-                            }`}
-                            style={{ backgroundColor: color.bg }}
-                            title={color.name}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2 flex gap-2">
-                      <button
-                        type="submit"
-                        disabled={saveStatus === 'saving'}
-                        className="flex-1 py-2 px-4 rounded-xl bg-[#284B3C] text-white text-xs font-bold hover:bg-[#203D32] transition-colors disabled:opacity-50"
-                      >
-                        {saveStatus === 'saving' ? 'Saving...' : 'Save Profile'}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </div>
-
-            {/* Campus Context & Commute Anchor (Factual, no false verification claims) */}
-            <div className="p-5 rounded-3xl bg-[#F0EBE2]/60 border border-[#F0EBE2] flex items-start gap-3.5">
-              <div className="p-2 rounded-xl bg-white text-[#284B3C] shadow-xs shrink-0">
-                <MapPin className="size-4 text-[#D97757]" />
-              </div>
-              <div className="text-xs">
-                <span className="font-bold text-[#202722] block mb-0.5">
-                  Local Campus Vicinity
-                </span>
-                <p className="text-[#727A73] leading-relaxed">
-                  Configured for Manav Rachna University, Maisammaguda & Dulapally zones in Hyderabad.
-                </p>
-              </div>
-            </div>
-
-            {/* Account Utility Links */}
-            <div className="pt-2 flex items-center justify-between text-xs text-[#727A73]">
-              <button
-                type="button"
-                onClick={resetProfile}
-                className="inline-flex items-center gap-1.5 hover:text-[#202722] transition-colors font-medium"
-              >
-                <RotateCcw className="size-3" />
-                <span>Reset Defaults</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsSignOutModalOpen(true)}
-                className="inline-flex items-center gap-1.5 text-red-600 hover:text-red-700 transition-colors font-medium"
-              >
-                <LogOut className="size-3" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-
-          </aside>
-
-          {/* ————— RIGHT COLUMN: STAY PREFERENCES & LIVING CRITERIA (7 / 12) ————— */}
-          <main className="lg:col-span-7 space-y-6">
-            
-            <div className="bg-white rounded-3xl p-7 sm:p-9 border border-[#F0EBE2] shadow-[0_4px_24px_-10px_rgba(32,39,34,0.06)]">
-              
-              <div className="flex items-center justify-between pb-5 border-b border-[#F0EBE2]">
-                <div>
-                  <h2 className="text-xl font-bold text-[#202722] tracking-tight">
-                    Stay Criteria
-                  </h2>
-                  <p className="text-xs text-[#727A73] mt-0.5">
-                    Live parameters used to curate your accommodation feed and compare stays.
-                  </p>
-                </div>
-                <SlidersHorizontal className="size-4 text-[#727A73]" />
-              </div>
-
-              <div className="space-y-8 pt-7">
-                
-                {/* 1. Room Arrangement: Tactile Segmented Selector */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#727A73]">
-                      Room Arrangement
-                    </label>
-                    <span className="text-xs font-semibold text-[#284B3C]">
-                      {roomOptions.find((r) => r.id === prefs.roomArrangement)?.label}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {roomOptions.map((opt) => {
-                      const isSelected = prefs.roomArrangement === opt.id
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => handlePreferenceChange({ roomArrangement: opt.id })}
-                          className={`p-3 rounded-2xl text-left transition-all border ${
-                            isSelected
-                              ? 'bg-[#284B3C] text-white border-[#284B3C] shadow-sm'
-                              : 'bg-[#F7F7F3] text-[#202722] border-transparent hover:border-[#F0EBE2] hover:bg-white'
-                          }`}
-                        >
-                          <span className="block text-xs font-bold">{opt.label}</span>
-                          <span
-                            className={`block text-[10.5px] mt-0.5 leading-tight ${
-                              isSelected ? 'text-[#F7F7F3]/75' : 'text-[#727A73]'
-                            }`}
-                          >
-                            {opt.description}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* 2. Target Monthly Budget: Refined Stepped Calibration */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#727A73]">
-                      Monthly Target Budget
-                    </label>
-                    <span className="text-xs font-bold text-[#D97757] font-['Allerta_Stencil',sans-serif]">
-                      {budgetOptions.find((b) => b.id === prefs.budgetRange)?.rangeText}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {budgetOptions.map((tier) => {
-                      const isSelected = prefs.budgetRange === tier.id
-                      return (
-                        <button
-                          key={tier.id}
-                          type="button"
-                          onClick={() => handlePreferenceChange({ budgetRange: tier.id })}
-                          className={`p-3 rounded-2xl text-left transition-all border ${
-                            isSelected
-                              ? 'bg-[#284B3C] text-white border-[#284B3C] shadow-sm'
-                              : 'bg-[#F7F7F3] text-[#202722] border-transparent hover:border-[#F0EBE2] hover:bg-white'
-                          }`}
-                        >
-                          <span className="block text-xs font-bold">{tier.label}</span>
-                          <span
-                            className={`block text-[10.5px] mt-0.5 ${
-                              isSelected ? 'text-[#F7F7F3]/75' : 'text-[#727A73]'
-                            }`}
-                          >
-                            {tier.sub}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* 3. Preferred Accommodation Type: Fluid Switch */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#727A73]">
-                      Accommodation Format
-                    </label>
-                    <span className="text-xs font-semibold text-[#284B3C]">
-                      {prefs.accommodationType === 'Any' ? 'Hostel or PG' : prefs.accommodationType}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(['Hostel', 'PG', 'Any'] as const).map((type) => {
-                      const isSelected = prefs.accommodationType === type
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => handlePreferenceChange({ accommodationType: type })}
-                          className={`py-2.5 px-3 rounded-2xl text-xs font-bold transition-all text-center border ${
-                            isSelected
-                              ? 'bg-[#284B3C] text-white border-[#284B3C] shadow-sm'
-                              : 'bg-[#F7F7F3] text-[#727A73] border-transparent hover:border-[#F0EBE2] hover:bg-white'
-                          }`}
-                        >
-                          {type === 'Any' ? 'Either / Any' : type}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* 4. Dining & Food Preference: Editorial Row */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#727A73]">
-                      Mess & Meal Provision
-                    </label>
-                    <span className="text-xs font-semibold text-[#284B3C]">
-                      {prefs.foodPreference}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {[
-                      { id: 'Vegetarian', label: 'Vegetarian Mess', sub: 'Pure veg meal plan' },
-                      { id: 'Eggetarian / Non-Veg', label: 'Egg / Non-Vegetarian', sub: 'Egg or meat options available' },
-                      { id: 'Self-cook / No Mess', label: 'Self Cook / Kitchen', sub: 'Prefers self cooking or tiffin' },
-                      { id: 'Any', label: 'Any Dining Arrangement', sub: 'Open to all options' },
-                    ].map((food) => {
-                      const isSelected = prefs.foodPreference === food.id
-                      return (
-                        <button
-                          key={food.id}
-                          type="button"
-                          onClick={() =>
-                            handlePreferenceChange({
-                              foodPreference: food.id as StayPreferences['foodPreference'],
-                            })
-                          }
-                          className={`p-3 rounded-2xl text-left transition-all border ${
-                            isSelected
-                              ? 'bg-[#284B3C] text-white border-[#284B3C] shadow-sm'
-                              : 'bg-[#F7F7F3] text-[#202722] border-transparent hover:border-[#F0EBE2] hover:bg-white'
-                          }`}
-                        >
-                          <span className="block text-xs font-bold">{food.label}</span>
-                          <span
-                            className={`block text-[10.5px] mt-0.5 ${
-                              isSelected ? 'text-[#F7F7F3]/75' : 'text-[#727A73]'
-                            }`}
-                          >
-                            {food.sub}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Seamless Action Callout to Explore */}
-              <div className="mt-8 pt-6 border-t border-[#F0EBE2] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span className="text-xs text-[#727A73]">
-                  Matches automatically reflect in your search results
-                </span>
-
-                <Link
-                  to="/explore"
-                  className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#284B3C] text-[#F7F7F3] text-xs font-bold hover:bg-[#203D32] transition-colors shadow-sm"
-                >
-                  <span>Explore Matching Stays</span>
-                  <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-
-            </div>
-
-          </main>
+    <div className="flex min-h-screen bg-[#F7F7F3] font-sans text-[#1C2E24]">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden w-[250px] shrink-0 border-r border-[#EAECE7] bg-[#FBFBF9] lg:block">
+        <div className="sticky top-0 h-screen">
+          <SidebarContent />
         </div>
-      </div>
+      </aside>
 
-      {/* ————— SIGN OUT CONFIRMATION MODAL ————— */}
+      {/* Mobile Sidebar Drawer */}
       <AnimatePresence>
-        {isSignOutModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {mobileNavOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setIsSignOutModalOpen(false)}
-              className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+              onClick={() => setMobileNavOpen(false)}
+              className="fixed inset-0 bg-black/35 backdrop-blur-xs"
             />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative z-10 w-full max-w-sm rounded-3xl border border-[#F0EBE2] bg-white p-6 shadow-2xl text-center"
+            <motion.aside
+              initial={{ x: -260 }}
+              animate={{ x: 0 }}
+              exit={{ x: -260 }}
+              transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+              className="relative z-10 h-full w-[260px] bg-[#FBFBF9] shadow-2xl"
             >
-              <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-                <LogOut className="size-5" />
-              </div>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close navigation"
+                className="absolute right-3 top-4 rounded-full p-1.5 text-[#5C6A62] hover:bg-[#EAECE7]"
+              >
+                <X size={18} />
+              </button>
+              <SidebarContent />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
-              <h3 className="mt-4 font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
-                Sign out of YAHIN?
-              </h3>
-              <p className="mt-1.5 text-xs text-[#727A73] leading-relaxed">
-                You will return to the student sign-in screen. Your preferences and saved stays remain securely stored on this browser.
-              </p>
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Header Bar */}
+        <header className="flex items-center justify-between px-5 py-4 sm:px-8 lg:justify-end">
+          <div className="flex items-center gap-3 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open menu"
+              className="flex size-10 items-center justify-center rounded-full border border-[#E5EAE6] bg-white text-[#1C2E24]"
+            >
+              <Menu size={18} />
+            </button>
+            <Logo variant="dark" markSize={28} />
+          </div>
 
-              <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="relative flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('notifications')}
+              aria-label="Notifications"
+              className="relative flex size-10 items-center justify-center rounded-full text-[#4F5D55] transition-colors hover:bg-[#EAECE7]"
+            >
+              <Bell size={20} strokeWidth={1.9} />
+              {unreadCount > 0 && (
+                <span className="absolute right-2 top-2 size-2 rounded-full bg-[#223D2F] ring-2 ring-[#F7F7F3]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAvatarMenuOpen((v) => !v)}
+              className="flex items-center gap-1.5 rounded-full p-0.5 transition-colors hover:bg-[#EAECE7]"
+            >
+              <span className="flex size-9 items-center justify-center rounded-full bg-[#223D2F] text-[14px] font-bold text-white">
+                {firstInitial}
+              </span>
+              <ChevronDown size={15} className="text-[#4F5D55]" />
+            </button>
+
+            {avatarMenuOpen && (
+              <div className="absolute right-0 top-12 z-30 w-48 rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-xl">
+                <Link
+                  to="/explore"
+                  onClick={() => setAvatarMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold text-[#1C2E24] hover:bg-[#F2F6F3]"
+                >
+                  Explore Stays
+                </Link>
+                <Link
+                  to="/map"
+                  onClick={() => setAvatarMenuOpen(false)}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold text-[#1C2E24] hover:bg-[#F2F6F3]"
+                >
+                  Interactive Map
+                </Link>
                 <button
                   type="button"
-                  onClick={() => setIsSignOutModalOpen(false)}
-                  className="px-4 py-2 rounded-full border border-[#F0EBE2] bg-white text-xs font-semibold text-[#202722] hover:bg-[#F7F7F3]"
+                  onClick={() => {
+                    setAvatarMenuOpen(false)
+                    clearAuthSession()
+                    navigate('/login')
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-50"
                 >
-                  Stay Signed In
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="px-5 py-2 rounded-full bg-red-600 text-xs font-semibold text-white hover:bg-red-700 shadow-sm"
-                >
-                  Sign Out
+                  <LogOut size={14} />
+                  <span>Sign Out</span>
                 </button>
               </div>
+            )}
+          </div>
+        </header>
+
+        {/* Main Body */}
+        <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-14 sm:px-8">
+          {activeTab === 'profile' && (
+            <div className="space-y-6">
+              {/* 1. Profile Hero Banner */}
+              <div className="relative overflow-hidden rounded-3xl border border-[#DFE7E0] bg-gradient-to-r from-[#E3ECE5] via-[#E9F0EA] to-[#DCE6DE] p-6 sm:p-8">
+                {/* Right-side architectural skyline silhouette */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 360 150"
+                  fill="none"
+                  className="pointer-events-none absolute bottom-0 right-0 hidden h-full w-auto opacity-30 sm:block"
+                >
+                  <path
+                    d="M0 140C90 110 220 110 360 138V150H0V140Z"
+                    fill="#9AB0A1"
+                  />
+                  <rect x="135" y="75" width="26" height="65" fill="#8EA696" />
+                  <rect x="170" y="52" width="32" height="88" fill="#7B9684" />
+                  <rect x="210" y="65" width="24" height="75" fill="#92AA9A" />
+                  <rect x="242" y="42" width="34" height="98" fill="#708C79" />
+                  <rect x="284" y="68" width="28" height="72" fill="#8BA493" />
+                </svg>
+
+                {/* Top-right tagline */}
+                <div className="pointer-events-none absolute right-7 top-6 hidden -rotate-3 text-right sm:block">
+                  <p className="text-[16px] font-bold italic leading-tight text-[#1C2E24]/85">
+                    Stay Closer.
+                    <br />
+                    Dream Bigger.
+                  </p>
+                  <svg
+                    viewBox="0 0 110 10"
+                    fill="none"
+                    className="ml-auto mt-1 h-2 w-24"
+                  >
+                    <path
+                      d="M2 7C34 2 76 2 108 5"
+                      stroke="#223D2F"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                {/* Avatar + User Info */}
+                <div className="relative z-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+                  <div className="relative">
+                    <div
+                      className="flex size-24 items-center justify-center rounded-full text-[2.25rem] font-bold text-white ring-4 ring-white shadow-md sm:size-28"
+                      style={{ backgroundColor: profile.avatarColor || '#223D2F' }}
+                    >
+                      {firstInitial}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openEditProfile}
+                      aria-label="Edit profile"
+                      className="absolute bottom-0.5 right-0.5 flex size-8 items-center justify-center rounded-full border border-[#DCE5DD] bg-white text-[#1C2E24] shadow-sm transition-colors hover:bg-[#F2F6F3]"
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  </div>
+
+                  <div>
+                    <h1 className="text-[1.65rem] font-extrabold tracking-tight text-[#1C2E24] sm:text-[1.9rem]">
+                      {profile.name}
+                    </h1>
+                    <p className="mt-1 flex items-center gap-2 text-[14px] font-medium text-[#3F4F45]">
+                      <Mail size={15} className="text-[#223D2F]" />
+                      <span>{profile.email}</span>
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1 text-[12px] font-semibold text-[#1C2E24] shadow-xs">
+                      <GraduationCap size={14} className="text-[#223D2F]" />
+                      <span>MRU Student</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Two-Column Cards: Personal Info & Preferences */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {/* Personal Information Card */}
+                <section className="rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-[0_8px_30px_-18px_rgba(18,43,32,0.18)]">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <User size={19} className="text-[#223D2F]" />
+                      <h2 className="text-[16.5px] font-extrabold text-[#1C2E24]">
+                        Personal Information
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openEditProfile}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE5DD] bg-[#FAFBF9] px-3.5 py-1.5 text-[12px] font-semibold text-[#1C2E24] transition-colors hover:bg-[#EEF3EE]"
+                    >
+                      <Pencil size={12} />
+                      <span>Edit Profile</span>
+                    </button>
+                  </div>
+
+                  <dl className="mt-6 space-y-4 text-[13.5px]">
+                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <User size={15} className="text-[#78867E]" />
+                        <span>Full Name</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {profile.name}
+                      </dd>
+                    </div>
+
+                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <Mail size={15} className="text-[#78867E]" />
+                        <span>Email Address</span>
+                      </dt>
+                      <dd className="truncate font-semibold text-[#1C2E24]">
+                        {profile.email}
+                      </dd>
+                    </div>
+
+                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <GraduationCap size={15} className="text-[#78867E]" />
+                        <span>College</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {profile.university}
+                      </dd>
+                    </div>
+
+                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <MapPin size={15} className="text-[#78867E]" />
+                        <span>Location</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {profile.location || 'Hyderabad, Telangana'}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                {/* Your Preferences Card */}
+                <section className="rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-[0_8px_30px_-18px_rgba(18,43,32,0.18)]">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <Star size={19} className="text-[#223D2F]" />
+                      <h2 className="text-[16.5px] font-extrabold text-[#1C2E24]">
+                        Your Preferences
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPrefModalOpen(true)}
+                      className="text-[12px] font-semibold text-[#223D2F] hover:underline"
+                    >
+                      Customize
+                    </button>
+                  </div>
+
+                  {/* Pill Toggle: Hostels | PGs | Both */}
+                  <div className="mt-4 flex items-center gap-2">
+                    {(
+                      [
+                        { label: 'Hostels', value: 'Hostel' },
+                        { label: 'PGs', value: 'PG' },
+                        { label: 'Both', value: 'Any' },
+                      ] as const
+                    ).map((opt) => {
+                      const active = prefs.accommodationType === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() =>
+                            updatePreferences({ accommodationType: opt.value })
+                          }
+                          className={`rounded-full px-4 py-1.5 text-[12.5px] font-bold transition-colors ${
+                            active
+                              ? 'bg-[#223D2F] text-white'
+                              : 'bg-[#EEF3EE] text-[#3B4A41] hover:bg-[#E1EAE2]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <dl className="mt-5 space-y-4 text-[13.5px]">
+                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <IndianRupee size={15} className="text-[#78867E]" />
+                        <span>Budget Range</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {BUDGET_LABELS[prefs.budgetRange]}
+                      </dd>
+                    </div>
+
+                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <BedDouble size={15} className="text-[#78867E]" />
+                        <span>Preferred Sharing</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {prefs.roomArrangement}
+                      </dd>
+                    </div>
+
+                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                      <dt className="flex items-center gap-2.5 text-[#5C6A62]">
+                        <Utensils size={15} className="text-[#78867E]" />
+                        <span>Food Preference</span>
+                      </dt>
+                      <dd className="font-semibold text-[#1C2E24]">
+                        {prefs.foodPreference}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              </div>
+
+              {/* 3. Recent Activity Card */}
+              <section className="rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-[0_8px_30px_-18px_rgba(18,43,32,0.18)]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Clock size={18} className="text-[#223D2F]" />
+                    <h2 className="text-[16.5px] font-extrabold text-[#1C2E24]">
+                      Recent Activity
+                    </h2>
+                  </div>
+                  <Link
+                    to="/explore"
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#4F5D55] transition-colors hover:text-[#223D2F]"
+                  >
+                    <span>View All</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+
+                <Link
+                  to="/property/sri-sai-premium-hostel"
+                  className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-[#EEF2EE] bg-[#FAFBF9] p-3 transition-all hover:border-[#DCE5DD] hover:bg-[#F3F7F4]"
+                >
+                  <div className="flex items-center gap-4">
+                    <img
+                      src="/images/stay-1.jpg"
+                      alt="Sri Sai Premium Hostel"
+                      className="h-14 w-20 shrink-0 rounded-xl object-cover"
+                    />
+                    <div>
+                      <p className="text-[14px] text-[#4F5D55]">
+                        Viewed{' '}
+                        <span className="font-bold text-[#1C2E24]">
+                          Sri Sai Premium Hostel
+                        </span>
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-[#78867E]">
+                        2 hours ago • Hyderabad
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight size={18} className="shrink-0 text-[#5C6A62]" />
+                </Link>
+              </section>
+            </div>
+          )}
+
+          {/* SAVED PROPERTIES TAB */}
+          {activeTab === 'saved' && (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-extrabold text-[#1C2E24]">
+                    Saved Properties
+                  </h1>
+                  <p className="mt-1 text-[14px] text-[#5C6A62]">
+                    Shortlisted hostels & PGs around MRU campus.
+                  </p>
+                </div>
+                <Link
+                  to="/explore"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#223D2F] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#192F24]"
+                >
+                  <span>Browse More</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+
+              {savedStays.length === 0 ? (
+                <div className="rounded-3xl border border-[#E5EAE6] bg-white p-10 text-center">
+                  <Heart size={30} className="mx-auto text-[#8B9890]" />
+                  <h2 className="mt-3 text-lg font-bold text-[#1C2E24]">
+                    No saved properties yet
+                  </h2>
+                  <p className="mt-1 text-[13.5px] text-[#5C6A62]">
+                    Tap the heart icon on any hostel to save it here for quick comparison.
+                  </p>
+                  <Link
+                    to="/explore"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#223D2F] px-5 py-2.5 text-[13px] font-bold text-white"
+                  >
+                    Explore 50+ Stays
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {savedStays.map((stay) => (
+                    <div
+                      key={stay.id}
+                      className="flex flex-col overflow-hidden rounded-3xl border border-[#E5EAE6] bg-white p-4 shadow-xs"
+                    >
+                      <div className="relative overflow-hidden rounded-2xl">
+                        <img
+                          src={stay.image}
+                          alt={stay.name}
+                          className="aspect-[16/9] w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => toggleSave(stay.id)}
+                          aria-label="Remove from saved"
+                          className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-white/90 text-[#c4713b] shadow-xs"
+                        >
+                          <Heart size={15} className="fill-current" />
+                        </button>
+                      </div>
+                      <div className="mt-3.5 flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="text-[15.5px] font-extrabold text-[#1C2E24]">
+                            {stay.name}
+                          </h3>
+                          <p className="mt-0.5 text-[12.5px] text-[#5C6A62]">
+                            {stay.distance} km • {stay.area}
+                          </p>
+                        </div>
+                        <p className="text-[15px] font-extrabold text-[#1C2E24]">
+                          ₹{stay.price.toLocaleString('en-IN')}
+                          <span className="text-[11px] font-normal text-[#5C6A62]">/mo</span>
+                        </p>
+                      </div>
+                      <Link
+                        to={`/property/${stay.id}`}
+                        className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#EEF3EE] py-2 text-[12.5px] font-bold text-[#223D2F] transition-colors hover:bg-[#E1EAE2]"
+                      >
+                        <span>View Property</span>
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* MY BOOKINGS TAB */}
+          {activeTab === 'bookings' && (
+            <div className="space-y-5">
+              <div>
+                <h1 className="text-2xl font-extrabold text-[#1C2E24]">
+                  My Bookings & Visits
+                </h1>
+                <p className="mt-1 text-[14px] text-[#5C6A62]">
+                  Track your scheduled property visits and owner enquiries.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                {SAMPLE_BOOKINGS.map((bk) => (
+                  <div
+                    key={bk.id}
+                    className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E5EAE6] bg-white p-5 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={bk.image}
+                        alt={bk.stayName}
+                        className="h-16 w-22 shrink-0 rounded-2xl object-cover"
+                      />
+                      <div>
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            bk.status === 'Confirmed'
+                              ? 'bg-[#E1EAE2] text-[#223D2F]'
+                              : 'bg-amber-50 text-amber-800'
+                          }`}
+                        >
+                          {bk.status}
+                        </span>
+                        <h3 className="mt-1 text-[15.5px] font-extrabold text-[#1C2E24]">
+                          {bk.stayName}
+                        </h3>
+                        <p className="text-[12.5px] text-[#5C6A62]">
+                          {bk.roomType} · {bk.visitDate}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      to={`/property/${bk.stayId}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DCE5DD] px-4 py-2 text-[12.5px] font-bold text-[#1C2E24] hover:bg-[#EEF3EE]"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* NOTIFICATIONS TAB */}
+          {activeTab === 'notifications' && (
+            <div className="space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-extrabold text-[#1C2E24]">
+                    Notifications
+                  </h1>
+                  <p className="mt-1 text-[14px] text-[#5C6A62]">
+                    Updates on your enquiries, price drops, and verified stays.
+                  </p>
+                </div>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="text-[13px] font-bold text-[#223D2F] hover:underline"
+                  >
+                    Mark all as read
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                {notifications.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`rounded-2xl border p-4 transition-colors ${
+                      item.unread
+                        ? 'border-[#C9DBC9] bg-[#F1F6F2]'
+                        : 'border-[#E5EAE6] bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-[14.5px] font-bold text-[#1C2E24]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 text-[13px] text-[#5C6A62]">
+                          {item.detail}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[11.5px] font-medium text-[#78867E]">
+                        {item.time}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SETTINGS TAB */}
+          {activeTab === 'settings' && (
+            <div className="space-y-5">
+              <div>
+                <h1 className="text-2xl font-extrabold text-[#1C2E24]">
+                  Account Settings
+                </h1>
+                <p className="mt-1 text-[14px] text-[#5C6A62]">
+                  Manage your notifications, privacy, and session preferences.
+                </p>
+              </div>
+
+              <div className="space-y-4 rounded-3xl border border-[#E5EAE6] bg-white p-6">
+                <div className="flex items-center justify-between border-b border-[#F0F2EE] pb-4">
+                  <div>
+                    <p className="text-[14.5px] font-bold text-[#1C2E24]">
+                      Email Visit Confirmations
+                    </p>
+                    <p className="text-[12.5px] text-[#5C6A62]">
+                      Receive instant updates when hostel owners confirm your visit.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEmailAlerts((v) => !v)}
+                    className={`h-6 w-11 rounded-full p-0.5 transition-colors ${
+                      emailAlerts ? 'bg-[#223D2F]' : 'bg-[#D5DDD7]'
+                    }`}
+                  >
+                    <span
+                      className={`block size-5 rounded-full bg-white transition-transform ${
+                        emailAlerts ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between border-b border-[#F0F2EE] pb-4">
+                  <div>
+                    <p className="text-[14.5px] font-bold text-[#1C2E24]">
+                      Price Drop Alerts
+                    </p>
+                    <p className="text-[12.5px] text-[#5C6A62]">
+                      Get notified when saved hostels update their monthly rent.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPriceDrops((v) => !v)}
+                    className={`h-6 w-11 rounded-full p-0.5 transition-colors ${
+                      priceDrops ? 'bg-[#223D2F]' : 'bg-[#D5DDD7]'
+                    }`}
+                  >
+                    <span
+                      className={`block size-5 rounded-full bg-white transition-transform ${
+                        priceDrops ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={resetProfile}
+                    className="rounded-full border border-[#DCE5DD] px-4 py-2 text-[13px] font-semibold text-[#4F5D55] hover:bg-[#F2F6F3]"
+                  >
+                    Reset Profile Defaults
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/login')}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-4 py-2 text-[13px] font-bold text-red-600 hover:bg-red-100"
+                  >
+                    <LogOut size={14} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* EDIT PROFILE MODAL */}
+      <AnimatePresence>
+        {editModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              onClick={() => setEditModalOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            />
+            <motion.form
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onSubmit={handleSaveProfile}
+              className="relative z-10 w-full max-w-md rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-[#1C2E24]">
+                  Edit Personal Information
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(false)}
+                  className="rounded-full p-1.5 text-[#5C6A62] hover:bg-[#F2F5F2]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="mb-1 block text-[12px] font-bold text-[#34463C]">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={nameInput}
+                    onChange={(e) => setNameInput(e.target.value)}
+                    className="w-full rounded-xl border border-[#DCE5DD] px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12px] font-bold text-[#34463C]">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    className="w-full rounded-xl border border-[#DCE5DD] px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12px] font-bold text-[#34463C]">
+                    College
+                  </label>
+                  <input
+                    type="text"
+                    value={collegeInput}
+                    onChange={(e) => setCollegeInput(e.target.value)}
+                    className="w-full rounded-xl border border-[#DCE5DD] px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12px] font-bold text-[#34463C]">
+                    Location
+                  </label>
+                  <input
+                    type="text"
+                    value={locationInput}
+                    onChange={(e) => setLocationInput(e.target.value)}
+                    className="w-full rounded-xl border border-[#DCE5DD] px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(false)}
+                  className="rounded-full px-4 py-2 text-[13px] font-semibold text-[#5C6A62] hover:bg-[#F2F5F2]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#223D2F] px-5 py-2 text-[13px] font-bold text-white hover:bg-[#192F24]"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </motion.form>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* PREFERENCES MODAL */}
+      <AnimatePresence>
+        {prefModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              onClick={() => setPrefModalOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="relative z-10 w-full max-w-md rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-[#1C2E24]">
+                  Stay Preferences
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setPrefModalOpen(false)}
+                  className="rounded-full p-1.5 text-[#5C6A62] hover:bg-[#F2F5F2]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-bold text-[#34463C]">
+                    Budget Range
+                  </label>
+                  <select
+                    value={prefs.budgetRange}
+                    onChange={(e) =>
+                      updatePreferences({
+                        budgetRange: e.target.value as StayPreferences['budgetRange'],
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DCE5DD] bg-white px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  >
+                    <option value="3k-8k">₹3,000 – ₹8,000 / month</option>
+                    <option value="8k-12k">₹8,000 – ₹12,000 / month</option>
+                    <option value="12k-plus">Above ₹12,000 / month</option>
+                    <option value="flexible">Flexible</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-bold text-[#34463C]">
+                    Preferred Sharing
+                  </label>
+                  <select
+                    value={prefs.roomArrangement}
+                    onChange={(e) =>
+                      updatePreferences({
+                        roomArrangement: e.target
+                          .value as StayPreferences['roomArrangement'],
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DCE5DD] bg-white px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  >
+                    <option value="Any">Any</option>
+                    <option value="Single">Single</option>
+                    <option value="2-Sharing">2-Sharing</option>
+                    <option value="3-Sharing">3-Sharing</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-bold text-[#34463C]">
+                    Food Preference
+                  </label>
+                  <select
+                    value={prefs.foodPreference}
+                    onChange={(e) =>
+                      updatePreferences({
+                        foodPreference: e.target
+                          .value as StayPreferences['foodPreference'],
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#DCE5DD] bg-white px-3.5 py-2.5 text-[14px] focus:border-[#223D2F] focus:outline-none"
+                  >
+                    <option value="Veg / Non-Veg">Veg / Non-Veg</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Eggetarian / Non-Veg">Eggetarian / Non-Veg</option>
+                    <option value="Self-cook / No Mess">Self-cook / No Mess</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPrefModalOpen(false)}
+                className="mt-6 w-full rounded-full bg-[#223D2F] py-2.5 text-[13px] font-bold text-white hover:bg-[#192F24]"
+              >
+                Done
+              </button>
             </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* SUPPORT MODAL */}
+      <AnimatePresence>
+        {supportModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              onClick={() => setSupportModalOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            />
+            <motion.form
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onSubmit={handleSupportSubmit}
+              className="relative z-10 w-full max-w-md rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MessageSquare size={18} className="text-[#223D2F]" />
+                  <h2 className="text-lg font-extrabold text-[#1C2E24]">
+                    Contact Support
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSupportModalOpen(false)}
+                  className="rounded-full p-1.5 text-[#5C6A62] hover:bg-[#F2F5F2]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {supportSent ? (
+                <div className="my-6 flex items-center gap-3 rounded-2xl bg-[#E8F0EA] p-4 text-[13.5px] font-semibold text-[#223D2F]">
+                  <Check size={18} />
+                  <span>Message received! Our student support team will reply shortly.</span>
+                </div>
+              ) : (
+                <>
+                  <p className="mt-2 text-[13px] text-[#5C6A62]">
+                    Need help with a hostel visit, pricing check, or account issue?
+                  </p>
+                  <textarea
+                    rows={4}
+                    value={supportMsg}
+                    onChange={(e) => setSupportMsg(e.target.value)}
+                    placeholder="Describe how we can help..."
+                    className="mt-4 w-full rounded-2xl border border-[#DCE5DD] p-3.5 text-[13.5px] focus:border-[#223D2F] focus:outline-none"
+                  />
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[#78867E]">
+                      <ShieldCheck size={14} className="text-[#223D2F]" />
+                      Avg. reply under 2 hrs
+                    </span>
+                    <button
+                      type="submit"
+                      className="rounded-full bg-[#223D2F] px-5 py-2 text-[13px] font-bold text-white hover:bg-[#192F24]"
+                    >
+                      Send Message
+                    </button>
+                  </div>
+                </>
+              )}
+            </motion.form>
           </div>
         )}
       </AnimatePresence>

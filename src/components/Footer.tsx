@@ -1,237 +1,374 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Instagram, Linkedin } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  ArrowUpRight,
+  Ban,
+  Database,
+  FileText,
+  Handshake,
+  Lock,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+  UserCheck,
+  X,
+} from 'lucide-react'
+import Logo from './Logo'
 
-// Authentic student stories
-const STORIES = [
+type PolicyTab = 'terms' | 'privacy' | 'restrictions'
+
+const POLICY_CONTENT: Record<
+  PolicyTab,
   {
-    quote: '“YAHIN made it so easy to find a place near campus. Saved me tons of time and stress!”',
-    author: '— Priya S., MRU Student',
-    photo: '/images/real-students.jpg',
+    title: string
+    subtitle: string
+    cards: Array<{
+      icon: typeof ShieldCheck
+      heading: string
+      body: string
+    }>
+  }
+> = {
+  terms: {
+    title: 'Terms & Platform Relations',
+    subtitle: 'Clear boundaries between students, property owners, and PGStay.',
+    cards: [
+      {
+        icon: Handshake,
+        heading: 'Independent Discovery Role',
+        body: 'PGStay operates solely as a verified discovery and enquiry directory. We do not own, lease, manage, or sublet any listed hostel, PG, or co-living property.',
+      },
+      {
+        icon: Scale,
+        heading: 'Direct Owner Agreements',
+        body: 'All rental agreements, security deposits, notice periods, and house rules are signed directly between the student and the property owner with zero brokerage fees.',
+      },
+      {
+        icon: FileText,
+        heading: 'Listing Accuracy & Availability',
+        body: 'Properties undergo periodic campus verification, but final room availability, tariff updates, and meal schedules must be confirmed directly with the property manager.',
+      },
+    ],
   },
-  {
-    quote: '“Found my co-living room in Sector 43 in less than 20 minutes. No broker spam, just honest pricing.”',
-    author: '— Rohan M., 2nd Year B.Tech',
-    photo: '/images/real-students.jpg',
+  privacy: {
+    title: 'User Data & Privacy',
+    subtitle: 'How we protect your student identity and stay preferences.',
+    cards: [
+      {
+        icon: Database,
+        heading: 'Minimal Data Collection',
+        body: 'We collect only essential profile details—your name, student email, preferred budget, and saved shortlists—strictly to personalize your search and visit enquiries.',
+      },
+      {
+        icon: Lock,
+        heading: 'Zero Broker or Ad Sharing',
+        body: 'Your contact details and activity are never sold, rented, or disclosed to unauthorized brokers, telemarketers, or third-party advertising networks.',
+      },
+      {
+        icon: UserCheck,
+        heading: 'Full User Control',
+        body: 'You can inspect, edit, or reset your stored profile and preference data at any time directly from your Profile & Settings dashboard.',
+      },
+    ],
   },
-  {
-    quote: '“Having the exact walking distance from MRU Gate 1 helped me choose a stay with zero daily commute hassle.”',
-    author: '— Ananya K., Design Student',
-    photo: '/images/real-students.jpg',
+  restrictions: {
+    title: 'Platform Restrictions & Safety',
+    subtitle: 'Community standards that keep the directory trustworthy and secure.',
+    cards: [
+      {
+        icon: Ban,
+        heading: 'Zero Spam & Scraping',
+        body: 'Automated data scraping, fake reviews, broker impersonation, and unsolicited commercial messaging are strictly prohibited and result in permanent access revocation.',
+      },
+      {
+        icon: ShieldAlert,
+        heading: 'Student ID & Check-In',
+        body: 'Properties may require valid university or government ID at physical check-in. Report any misleading pricing or safety concern immediately via Support.',
+      },
+      {
+        icon: ShieldCheck,
+        heading: 'Liability Boundary',
+        body: 'PGStay is not a party to tenancy contracts and is not liable for off-platform payments, personal disputes, or property-level incidents.',
+      },
+    ],
   },
-]
+}
 
 export default function Footer() {
-  const [currentIdx, setCurrentIdx] = useState(0)
+  const [policyModal, setPolicyModal] = useState<PolicyTab | null>(null)
 
-  const handleNext = () => {
-    setCurrentIdx((prev) => (prev + 1) % STORIES.length)
-  }
-
-  const handlePrev = () => {
-    setCurrentIdx((prev) => (prev - 1 + STORIES.length) % STORIES.length)
-  }
-
-  const story = STORIES[currentIdx]
+  const activePolicy = policyModal ? POLICY_CONTENT[policyModal] : null
 
   return (
-    <footer className="relative bg-[#1F3E30] text-white overflow-hidden">
-      
-      {/* ————— TOP ORGANIC WAVE CUT-OUT ————— */}
-      <div className="w-full overflow-hidden leading-none -mt-1 bg-transparent">
-        <svg
-          viewBox="0 0 1440 48"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-8 sm:h-12 text-[#F7F7F3] fill-current"
-          preserveAspectRatio="none"
-        >
-          <path d="M0 0C320 38 720 48 1080 20C1240 7.5 1360 2 1440 0V48H0V0Z" />
-        </svg>
-      </div>
+    <footer className="relative overflow-hidden bg-[#172B21] text-white">
+      {/* Subtle ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#254435]/50 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-[#223D2F]/60 blur-3xl"
+      />
 
-      {/* ————— REAL STUDENTS, REAL STORIES TESTIMONIAL BANNER ————— */}
-      <section aria-label="Student stories" className="mx-auto max-w-7xl px-5 sm:px-8 pt-6 pb-12 lg:pt-8 lg:pb-16">
-        <div className="relative overflow-hidden rounded-3xl bg-[#284B3C] border border-white/10 shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[300px] sm:min-h-[340px]">
-            
-            {/* Left: Candid Students Photography with diagonal organic clip on desktop */}
-            <div className="relative lg:col-span-5 h-56 sm:h-72 lg:h-auto overflow-hidden">
-              <img
-                src={story.photo}
-                alt="Students chatting outside near campus"
-                className="w-full h-full object-cover object-center"
-              />
-              {/* Subtle gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#284B3C]/40 via-transparent to-transparent lg:hidden" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-6 lg:pt-16">
+        {/* Top Artistic Grid */}
+        <div className="grid grid-cols-1 gap-12 border-b border-white/10 pb-12 lg:grid-cols-[1.3fr_1fr]">
+          {/* Brand & Manifesto */}
+          <div className="max-w-md">
+            <div className="flex items-center gap-3">
+              <Logo variant="light" markSize={34} />
             </div>
 
-            {/* Right: Forest Green Quote Container */}
-            <div className="relative lg:col-span-7 flex flex-col justify-between p-7 sm:p-10 lg:p-12 text-white">
-              <div>
-                {/* Eyebrow */}
-                <span className="block text-[11px] font-extrabold uppercase tracking-[0.24em] text-white/70 mb-4">
-                  Real Students, Real Stories.
-                </span>
-
-                {/* Primary Quote */}
-                <blockquote className="font-['Allerta_Stencil',serif] text-xl sm:text-2xl lg:text-[1.85rem] leading-[1.3] text-white font-normal">
-                  {story.quote}
-                </blockquote>
-
-                {/* Author Attribution */}
-                <p className="mt-4 text-xs sm:text-sm font-medium text-white/80">
-                  {story.author}
-                </p>
-              </div>
-
-              {/* Bottom Controls Row: Slider indicator + Circular Arrow Buttons */}
-              <div className="mt-8 pt-4 flex items-center justify-between">
-                {/* Carousel Indicator Dots */}
-                <div className="flex items-center gap-2">
-                  {STORIES.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setCurrentIdx(idx)}
-                      aria-label={`Go to slide ${idx + 1}`}
-                      className={`transition-all rounded-full ${
-                        idx === currentIdx
-                          ? 'w-6 h-1.5 bg-white'
-                          : 'size-1.5 bg-white/40 hover:bg-white/70'
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                {/* Circular Navigation Buttons */}
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    aria-label="Previous testimonial"
-                    className="flex size-10 items-center justify-center rounded-full border border-white/25 text-white transition-all hover:bg-white/10 hover:border-white/50 active:scale-95"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    aria-label="Next testimonial"
-                    className="flex size-10 items-center justify-center rounded-full border border-white/25 text-white transition-all hover:bg-white/10 hover:border-white/50 active:scale-95"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ————— FOOTER NAVIGATION & BRANDING ————— */}
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 pb-10">
-        
-        {/* Top Row: Logo & Tagline | Navigation Links | Socials */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6">
-          
-          {/* Brand Wordmark & Tagline */}
-          <div>
-            <span className="font-['Allerta_Stencil',sans-serif] text-2xl font-bold tracking-tight text-white block">
-              YAHIN
-            </span>
-            <p className="text-xs text-white/60 font-medium mt-0.5">
-              Better Stays. Brighter Tomorrows.
+            <p className="mt-5 font-sans text-2xl font-extrabold italic tracking-tight text-[#D7E6DC]">
+              Stay Closer. Dream Bigger.
             </p>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/70">
+              Verified student hostels, PGs, and co-living spaces around MRU
+              Hyderabad — built for clarity, zero brokerage, and direct owner
+              connections.
+            </p>
+
+            {/* Minimal Trust Pills */}
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              {['Zero Brokerage', 'Verified Listings', 'Student-First Privacy'].map(
+                (badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11.5px] font-semibold text-[#C5D8CB]"
+                  >
+                    {badge}
+                  </span>
+                )
+              )}
+            </div>
           </div>
 
-          {/* Navigation Links */}
-          <nav aria-label="Footer navigation">
-            <ul className="flex items-center gap-6 sm:gap-8 text-xs sm:text-sm font-medium text-white/80">
-              <li>
-                <Link to="/" className="hover:text-white transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/explore" className="hover:text-white transition-colors">
-                  Explore
-                </Link>
-              </li>
-              <li>
-                <a href="#how-it-works" className="hover:text-white transition-colors">
-                  About
-                </a>
-              </li>
-              <li>
-                <Link to="/explore" className="hover:text-white transition-colors">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </nav>
+          {/* Clean 3-Column Links */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            <div>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9BB7A5]">
+                Discover
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/80">
+                <li>
+                  <Link to="/explore" className="transition-colors hover:text-white">
+                    Explore 50+ Stays
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/map" className="transition-colors hover:text-white">
+                    Interactive Map
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/compare" className="transition-colors hover:text-white">
+                    Compare Stays
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/profile" className="transition-colors hover:text-white">
+                    Student Profile
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          {/* Social Media Icons */}
-          <div className="flex items-center gap-4 text-white/80">
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
-              className="hover:text-white transition-colors"
-            >
-              <Instagram size={18} />
-            </a>
+            <div>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9BB7A5]">
+                Campus Zones
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/80">
+                {['Maisammaguda', 'Dulapally', 'Kompally', 'MRU Gate'].map(
+                  (zone) => (
+                    <li key={zone}>
+                      <Link
+                        to={`/explore?q=${encodeURIComponent(zone)}`}
+                        className="transition-colors hover:text-white"
+                      >
+                        {zone}
+                      </Link>
+                    </li>
+                  )
+                )}
+              </ul>
+            </div>
 
-            {/* X (formerly Twitter) Icon */}
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="X (formerly Twitter)"
-              className="hover:text-white transition-colors"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-            </a>
-
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="hover:text-white transition-colors"
-            >
-              <Linkedin size={18} />
-            </a>
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#9BB7A5]">
+                Legal & Trust
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white/80">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyModal('terms')}
+                    className="inline-flex items-center gap-1 text-left transition-colors hover:text-white"
+                  >
+                    <span>Terms & Conditions</span>
+                    <ArrowUpRight size={13} className="opacity-60" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyModal('privacy')}
+                    className="inline-flex items-center gap-1 text-left transition-colors hover:text-white"
+                  >
+                    <span>Privacy & Data Policy</span>
+                    <ArrowUpRight size={13} className="opacity-60" />
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyModal('restrictions')}
+                    className="inline-flex items-center gap-1 text-left transition-colors hover:text-white"
+                  >
+                    <span>Safety & Restrictions</span>
+                    <ArrowUpRight size={13} className="opacity-60" />
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Thin Divider Line */}
-        <div className="border-t border-white/10 my-4" />
-
-        {/* Bottom Legal & Copyright Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[11px] text-white/50 font-normal">
-          <p>© 2026 YAHIN. All rights reserved.</p>
-
-          <div className="flex items-center gap-6">
-            <Link to="/admin" className="hover:text-white transition-colors opacity-80 hover:opacity-100">
-              Admin Ops
-            </Link>
-            <a href="#" className="hover:text-white transition-colors">
-              Privacy Policy
-            </a>
-            <a href="#" className="hover:text-white transition-colors">
-              Terms of Service
-            </a>
+        {/* Bottom Hairline */}
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 text-[12px] text-white/55 sm:flex-row sm:items-center">
+          <p>© 2026 PGStay (YAHIN) · Hyderabad, Telangana. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={() => setPolicyModal('terms')}
+              className="transition-colors hover:text-white"
+            >
+              Terms
+            </button>
+            <button
+              type="button"
+              onClick={() => setPolicyModal('privacy')}
+              className="transition-colors hover:text-white"
+            >
+              Privacy
+            </button>
+            <button
+              type="button"
+              onClick={() => setPolicyModal('restrictions')}
+              className="transition-colors hover:text-white"
+            >
+              Restrictions
+            </button>
           </div>
         </div>
-
       </div>
 
+      {/* Artistic Legal & Trust Charter Modal */}
+      <AnimatePresence>
+        {policyModal && activePolicy && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setPolicyModal(null)}
+              className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.97 }}
+              className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[2rem] border border-[#DCE5DD] bg-[#F7F7F3] text-[#1C2E24] shadow-2xl"
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between border-b border-[#E5EAE6] bg-white px-6 py-5 sm:px-8">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E1EAE2] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#223D2F]">
+                    <ShieldCheck size={13} />
+                    <span>Trust Charter</span>
+                  </div>
+                  <h2 className="mt-2.5 text-xl font-extrabold text-[#1C2E24]">
+                    {activePolicy.title}
+                  </h2>
+                  <p className="mt-0.5 text-[13px] text-[#5C6A62]">
+                    {activePolicy.subtitle}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal(null)}
+                  aria-label="Close legal charter"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#F2F5F2] text-[#4F5D55] transition-colors hover:bg-[#E1EAE2] hover:text-[#1C2E24]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Tab Switcher */}
+              <div className="flex gap-2 border-b border-[#E5EAE6] bg-[#FAFBF9] px-6 py-3 sm:px-8">
+                {(
+                  [
+                    { id: 'terms', label: 'Terms & Relations' },
+                    { id: 'privacy', label: 'User Data & Privacy' },
+                    { id: 'restrictions', label: 'Safety & Restrictions' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setPolicyModal(tab.id)}
+                    className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold transition-colors ${
+                      policyModal === tab.id
+                        ? 'bg-[#223D2F] text-white'
+                        : 'text-[#4F5D55] hover:bg-[#E8EFE9]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Structured Visual Cards (No text dump) */}
+              <div className="grid grid-cols-1 gap-3.5 p-6 sm:p-8">
+                {activePolicy.cards.map(({ icon: Icon, heading, body }) => (
+                  <div
+                    key={heading}
+                    className="flex items-start gap-4 rounded-2xl border border-[#E5EAE6] bg-white p-4 shadow-xs"
+                  >
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E1EAE2] text-[#223D2F]">
+                      <Icon size={18} />
+                    </div>
+                    <div>
+                      <h3 className="text-[14.5px] font-extrabold text-[#1C2E24]">
+                        {heading}
+                      </h3>
+                      <p className="mt-1 text-[13px] leading-relaxed text-[#5C6A62]">
+                        {body}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer Action */}
+              <div className="flex items-center justify-between border-t border-[#E5EAE6] bg-white px-6 py-4 sm:px-8">
+                <p className="text-[12px] text-[#5C6A62]">
+                  Effective 2026 · PGStay Student Directory
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal(null)}
+                  className="rounded-full bg-[#223D2F] px-5 py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#192F24]"
+                >
+                  Got it
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </footer>
   )
 }

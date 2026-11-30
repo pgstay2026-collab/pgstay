@@ -1,89 +1,100 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, MapPin } from 'lucide-react'
-import Logo from './Logo'
+import { ArrowRight, Rocket } from 'lucide-react'
 
-/**
- * FINAL CTA — a full forest-green night scene: a calm counterpoint to the
- * light, editorial hero. The illustrated doorway glows at the threshold.
- */
 export default function FinalCTA() {
   return (
-    <section id="find-my-stay" className="relative overflow-hidden bg-pine-900">
-      <div aria-hidden="true" className="noise-overlay" />
-
-      {/* Arch window light — soft radial glow behind the illustration */}
-      <div
-        aria-hidden="true"
-        className="absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[44rem] sm:w-[44rem]"
-        style={{ background: 'radial-gradient(circle, rgba(196,113,59,0.32) 0%, rgba(196,113,59,0.10) 38%, transparent 70%)' }}
-      />
-      {/* Horizon hairline */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-pine-950/80 to-transparent" />
-
-      <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-16 text-center sm:px-6 sm:pb-20 sm:pt-20 lg:pb-24 lg:pt-24">
-        {/* Illustration at the threshold */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.7 }}
-          className="relative mx-auto w-40 sm:w-48 lg:w-52"
+    <section className="bg-[#F7F7F3] px-4 pb-16 pt-4 sm:px-6 lg:pb-24">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.55 }}
+        className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1E3529] shadow-[0_24px_60px_-20px_rgba(18,43,32,0.4)]"
+      >
+        {/* Right-side architectural image + smooth blend */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] md:block"
         >
+          {/* Soft sage circle accent behind building */}
+          <div className="absolute -bottom-16 left-6 h-[340px] w-[340px] rounded-full bg-[#2A4939]/65" />
+
           <img
-            src="/images/door-illustration.png"
-            alt="A house doorway ajar, warmly lit, with a plant and a hanging key — your new place waiting"
-            className="relative z-10 w-full drop-shadow-[0_10px_35px_rgba(246,241,230,0.15)]"
+            src="/images/hero-building.jpg"
+            alt=""
+            className="h-full w-full object-cover object-center opacity-95"
           />
-        </motion.div>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.65, delay: 0.12 }}
-          className="mx-auto mt-4 max-w-3xl font-stencil text-[2rem] leading-[1.12] text-ivory-50 sm:text-5xl sm:leading-[1.08] lg:text-[3.4rem]"
-        >
-          Your next chapter starts with the <span className="text-terra-400">right place.</span>
-        </motion.h2>
+          {/* Left gradient blending image seamlessly into #1E3529 */}
+          <div className="absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-[#1E3529] via-[#1E3529]/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1E3529]/75 to-transparent" />
 
-        <motion.p
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, delay: 0.22 }}
-          className="mx-auto mt-5 max-w-md text-[15px] font-medium leading-7 text-ivory-100/80"
-        >
-          Explore stays around MRU and find a place that feels right.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, delay: 0.32 }}
-          className="mt-9 flex flex-col items-center gap-4"
-        >
-          <Link
-            to="/login"
-            className="group inline-flex items-center gap-3 rounded-full bg-ivory-100 py-4 pl-9 pr-6 text-[13px] font-extrabold uppercase tracking-[0.14em] text-pine-900 shadow-[0_18px_45px_-15px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-ivory-50"
-          >
-            Find My Stay
-            <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-300 group-hover:translate-x-1.5" />
-          </Link>
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.24em] text-ivory-100/45">
-            <MapPin size={11} className="text-terra-400" /> Around Manav Rachna University
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Ground line with the wordmark sitting on it */}
-      <div className="relative border-t border-ivory-100/10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
-          <Logo variant="light" markSize={22} className="opacity-90 [&_span]:!text-[1.1rem] [&_span:last-child]:hidden" />
-          <span className="text-[9px] font-extrabold uppercase tracking-[0.3em] text-ivory-100/35">Explore · Compare · Connect</span>
+          {/* Top-right handwritten-style accent */}
+          <div className="absolute right-8 top-6 -rotate-3 text-right font-sans text-[15px] font-bold italic leading-snug tracking-tight text-[#1C2E24]/85 lg:right-10 lg:top-7 lg:text-[17px]">
+            <p>Stay Closer.</p>
+            <p>Dream Bigger.</p>
+          </div>
         </div>
-      </div>
+
+        {/* Left Content */}
+        <div className="relative z-20 max-w-xl p-8 sm:p-12 lg:p-14">
+          {/* Pill Badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-semibold text-[#E8F0EA]">
+            <Rocket size={14} className="text-[#E8F0EA]" />
+            <span>Ready to find your stay?</span>
+          </div>
+
+          {/* Headline */}
+          <h2 className="mt-5 font-sans text-[2.2rem] font-extrabold leading-[1.1] tracking-[-0.025em] text-white sm:text-[2.85rem] lg:text-[3.1rem]">
+            Your Next Home
+            <br />
+            is Just a{' '}
+            <span className="relative inline-block italic text-[#A8C3B0]">
+              Click Away
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 260 18"
+                fill="none"
+                className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M4 13C76 4 176 4 256 11"
+                  stroke="#A8C3B0"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </h2>
+
+          {/* Subtitle */}
+          <p className="mt-4 text-[15.5px] leading-relaxed text-white/80">
+            Explore hostels and PGs near you on PGStay today.
+          </p>
+
+          {/* CTAs */}
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <Link
+              to="/explore"
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[14px] font-bold text-[#1C2E24] shadow-sm transition-all hover:bg-[#E8F0EA]"
+            >
+              <span>Start Exploring</span>
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </Link>
+            <a
+              href="#how-it-works"
+              className="inline-flex items-center justify-center rounded-full border border-white/35 px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Learn More
+            </a>
+          </div>
+        </div>
+      </motion.div>
     </section>
   )
 }

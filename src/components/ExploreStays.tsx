@@ -13,9 +13,12 @@ import {
   Sparkles,
   Footprints,
   ArrowRight,
+  Lock,
+  X,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useStays } from '../utils/staysStore'
+import { useAuthSession } from '../utils/authSession'
 import { MAX_COMPARE, type StayType, type Gender, type Stay } from '../data/stays'
 import { BrushstrokeAccent } from './common/BrushstrokeAccent'
 import type { CompareState } from '../App'
@@ -46,7 +49,10 @@ const SORTS = [
 const formatINR = (n: number) => n.toLocaleString('en-IN')
 
 export default function ExploreStays({ compare, toggleCompare, shortlist, toggleShortlist, onContact }: Props) {
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuthSession()
   const [stays] = useStays()
+  const [loginGateOpen, setLoginGateOpen] = useState(false)
   const [type, setType] = useState<'All' | StayType>('All')
   const [gender, setGender] = useState<'All' | Gender>('All')
   const [budgetIdx, setBudgetIdx] = useState(0)
@@ -427,7 +433,13 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
           <div className="mt-10 text-center">
             <button
               type="button"
-              onClick={() => setVisible((v) => v + 3)}
+              onClick={() => {
+                if (!isAuthenticated) {
+                  setLoginGateOpen(true)
+                  return
+                }
+                setVisible((v) => v + 3)
+              }}
               className="inline-flex items-center gap-2 rounded-full border border-[#284B3C]/30 px-8 py-3 text-xs font-bold uppercase tracking-wider text-[#202722] bg-white hover:bg-[#E8EFE8] hover:border-[#284B3C] transition-all shadow-xs"
             >
               <span>Show {Math.min(3, filtered.length - visible)} more accommodations</span>
@@ -451,6 +463,64 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
           >
             {toast.msg}
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Growth Gate Modal: Unlock More Accommodations */}
+      <AnimatePresence>
+        {loginGateOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setLoginGateOpen(false)}
+              className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative z-10 w-full max-w-sm rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLoginGateOpen(false)}
+                aria-label="Close"
+                className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full bg-[#F7F7F3] text-[#5C6A62] hover:text-[#1C2E24]"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-[#E1EAE2] text-[#223D2F]">
+                <Lock size={20} />
+              </div>
+
+              <h3 className="mt-4 text-lg font-extrabold text-[#1C2E24]">
+                Unlock All 50+ Verified Stays
+              </h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#5C6A62]">
+                Log in or create a free student account to browse all verified hostels &amp; PGs, compare rent, and contact caretakers directly.
+              </p>
+
+              <div className="mt-6 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setLoginGateOpen(false)}
+                  className="flex-1 rounded-full border border-[#E5EAE6] py-2.5 text-[13px] font-semibold text-[#5C6A62] hover:bg-[#F7F7F3]"
+                >
+                  Maybe Later
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/login?redirect=%2Fexplore')}
+                  className="flex-1 rounded-full bg-[#223D2F] py-2.5 text-[13px] font-bold text-white hover:bg-[#192F24]"
+                >
+                  Log In →
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </section>

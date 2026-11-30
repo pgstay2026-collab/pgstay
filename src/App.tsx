@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, lazy, Suspense } from 'react'
+import { useEffect, useState, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import ExploreStays from './components/ExploreStays'
@@ -15,19 +16,15 @@ import SavedView from './pages/app/SavedView'
 import CompareView from './pages/app/CompareView'
 import ProfileView from './pages/app/ProfileView'
 import PropertyDetailView from './pages/app/PropertyDetailView'
-import AdminShell from './components/admin/AdminShell'
-import AdminOverview from './pages/admin/AdminOverview'
-import AdminProperties from './pages/admin/AdminProperties'
-import AdminVerification from './pages/admin/AdminVerification'
-import AdminReports from './pages/admin/AdminReports'
-import AdminSettings from './pages/admin/AdminSettings'
 
 import { useSavedStays } from './utils/savedStays'
 import { useComparedStays } from './utils/compareStays'
+import { requestUserLocation } from './utils/geoLocation'
 
 export type CompareState = string[]
 
 const Login = lazy(() => import('./pages/Login'))
+const MapView = lazy(() => import('./pages/app/MapView'))
 
 /** Restores scroll to top on route change (anchor hashes handled by the browser) */
 function ScrollToTop() {
@@ -84,39 +81,45 @@ function LoginFallback() {
 }
 
 export default function App() {
+  useEffect(() => {
+    // Non-blocking geolocation prompt on app open so nearby stays sort instantaneously
+    void requestUserLocation()
+  }, [])
+
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route
-          path="/login"
-          element={
-            <Suspense fallback={<LoginFallback />}>
-              <Login />
-            </Suspense>
-          }
-        />
-        {/* Main Application Shell */}
-        <Route element={<AppShell />}>
-          <Route path="/explore" element={<ExploreView />} />
-          <Route path="/saved" element={<SavedView />} />
-          <Route path="/compare" element={<CompareView />} />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/login"
+            element={
+              <Suspense fallback={<LoginFallback />}>
+                <Login />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/map"
+            element={
+              <Suspense fallback={<LoginFallback />}>
+                <MapView />
+              </Suspense>
+            }
+          />
           <Route path="/profile" element={<ProfileView />} />
-          <Route path="/property/:id" element={<PropertyDetailView />} />
-        </Route>
+          {/* Main Application Shell */}
+          <Route element={<AppShell />}>
+            <Route path="/explore" element={<ExploreView />} />
+            <Route path="/saved" element={<SavedView />} />
+            <Route path="/compare" element={<CompareView />} />
+            <Route path="/property/:id" element={<PropertyDetailView />} />
+          </Route>
 
-        {/* Admin Workspace */}
-        <Route path="/admin" element={<AdminShell />}>
-          <Route index element={<AdminOverview />} />
-          <Route path="properties" element={<AdminProperties />} />
-          <Route path="verification" element={<AdminVerification />} />
-          <Route path="reports" element={<AdminReports />} />
-          <Route path="settings" element={<AdminSettings />} />
-        </Route>
-
-        <Route path="*" element={<LandingPage />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={<LandingPage />} />
+        </Routes>
+      </BrowserRouter>
+    </MotionConfig>
   )
 }

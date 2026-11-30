@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -18,6 +18,7 @@ import {
 import { type Stay, type StayType } from '../../data/stays'
 import { useStays } from '../../utils/staysStore'
 import { useSavedStays } from '../../utils/savedStays'
+import { useNearbyStays } from '../../utils/geoLocation'
 import { BrushstrokeAccent } from '../../components/common/BrushstrokeAccent'
 
 type BudgetFilter = 'all' | 'under-7500' | '7500-10000' | 'above-10000'
@@ -68,7 +69,8 @@ const SORT_OPTIONS: Array<{ label: string; value: SortOption }> = [
 ]
 
 export default function ExploreView() {
-  const [query, setQuery] = useState('')
+  const [searchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [selectedType, setSelectedType] = useState<'all' | StayType>('all')
   const [selectedBudget, setSelectedBudget] = useState<BudgetFilter>('all')
   const [selectedSharing, setSelectedSharing] = useState<SharingFilter>('all')
@@ -83,7 +85,8 @@ export default function ExploreView() {
   const [sortOpen, setSortOpen] = useState(false)
 
   const [savedIds, toggleSave] = useSavedStays()
-  const [stays] = useStays()
+  const [rawStays] = useStays()
+  const { nearbyStays: stays } = useNearbyStays(rawStays)
 
   // Click outside listener for filter dropdowns
   const filterBarRef = useRef<HTMLDivElement>(null)

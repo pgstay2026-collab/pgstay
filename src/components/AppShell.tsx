@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { MapPin, Compass, Bookmark, Scale, User, Sparkles, Search, ChevronDown, Check } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { MapPin, Compass, Bookmark, Scale, User, Search, ChevronDown, Check, LogIn } from 'lucide-react'
 import Logo from './Logo'
 import { useUserProfile, getInitials } from '../utils/userProfile'
+import { useAuthSession } from '../utils/authSession'
 import { useSavedStays } from '../utils/savedStays'
 import { useComparedStays } from '../utils/compareStays'
 import { BrushstrokeAccent } from './common/BrushstrokeAccent'
@@ -23,14 +25,16 @@ const CAMPUS_GATES = [
 export default function AppShell() {
   const location = useLocation()
   const [profile] = useUserProfile()
+  const { isAuthenticated, session } = useAuthSession()
   const [savedIds] = useSavedStays()
   const [comparedIds] = useComparedStays()
   const [isCommandOpen, setIsCommandOpen] = useState(false)
   const [selectedGate, setSelectedGate] = useState(CAMPUS_GATES[0])
   const [isGateMenuOpen, setIsGateMenuOpen] = useState(false)
 
-  const initials = getInitials(profile.name)
-  const firstName = profile.name.trim().split(/\s+/)[0] || 'Profile'
+  const displayName = session?.name || profile.name
+  const initials = getInitials(displayName)
+  const firstName = displayName.trim().split(/\s+/)[0] || 'Profile'
 
   // Global Cmd+K / Ctrl+K keyboard shortcut
   useEffect(() => {
@@ -159,32 +163,34 @@ export default function AppShell() {
             })}
           </nav>
 
-          {/* Right: Tactile Profile Token & Admin Portal */}
+          {/* Right: Profile Token when signed in, or Log In CTA when signed out */}
           <div className="flex items-center gap-3">
-            <Link
-              to="/admin"
-              className="text-[11px] font-semibold tracking-wide text-[#727A73] hover:text-[#284B3C] px-2.5 py-1 rounded-full border border-transparent hover:border-[#F0EBE2] hover:bg-[#E8EFE8]/50 transition-all"
-              title="YAHIN Internal Operations Workspace"
-            >
-              Admin
-            </Link>
-
-            <NavLink
-              to="/profile"
-              className={`group flex items-center gap-2.5 rounded-full border py-1.5 pl-2 pr-3.5 transition-all shadow-[0_1px_4px_rgba(0,0,0,0.03)] ${
-                location.pathname === '/profile'
-                  ? 'border-[#284B3C] bg-[#E8EFE8] text-[#284B3C]'
-                  : 'border-[#F0EBE2] bg-white text-[#202722] hover:border-[#284B3C]/40'
-              }`}
-            >
-              <div
-                className="flex size-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs"
-                style={{ backgroundColor: profile.avatarColor || '#284B3C' }}
+            {isAuthenticated ? (
+              <NavLink
+                to="/profile"
+                className={`group flex items-center gap-2.5 rounded-full border py-1.5 pl-2 pr-3.5 transition-all shadow-[0_1px_4px_rgba(0,0,0,0.03)] ${
+                  location.pathname === '/profile'
+                    ? 'border-[#284B3C] bg-[#E8EFE8] text-[#284B3C]'
+                    : 'border-[#F0EBE2] bg-white text-[#202722] hover:border-[#284B3C]/40'
+                }`}
               >
-                {initials}
-              </div>
-              <span className="text-xs font-bold">{firstName}</span>
-            </NavLink>
+                <div
+                  className="flex size-7 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs"
+                  style={{ backgroundColor: profile.avatarColor || '#284B3C' }}
+                >
+                  {initials}
+                </div>
+                <span className="text-xs font-bold">{firstName}</span>
+              </NavLink>
+            ) : (
+              <Link
+                to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#223D2F] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#192F24]"
+              >
+                <LogIn size={13} />
+                <span>Log In</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -208,19 +214,35 @@ export default function AppShell() {
             <span>MRU</span>
           </div>
 
-          <NavLink
-            to="/profile"
-            className="flex size-8 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs"
-            style={{ backgroundColor: profile.avatarColor || '#284B3C' }}
-          >
-            {initials}
-          </NavLink>
+          {isAuthenticated ? (
+            <NavLink
+              to="/profile"
+              className="flex size-8 items-center justify-center rounded-full text-[11px] font-bold text-white shadow-xs"
+              style={{ backgroundColor: profile.avatarColor || '#284B3C' }}
+            >
+              {initials}
+            </NavLink>
+          ) : (
+            <Link
+              to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
+              className="inline-flex items-center gap-1 rounded-full bg-[#223D2F] px-3 py-1.5 text-[11px] font-bold text-white"
+            >
+              Log In
+            </Link>
+          )}
         </div>
       </header>
 
       {/* ————— MAIN CONTENT CONTAINER ————— */}
       <main className="relative min-h-[calc(100vh-76px)] pb-24 lg:pb-16">
-        <Outlet />
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
 
       {/* ————— MOBILE FLOATING DOCK BOTTOM NAVIGATION ————— */}
@@ -248,17 +270,26 @@ export default function AppShell() {
             )
           })}
 
-          <NavLink
-            to="/profile"
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
-              location.pathname === '/profile'
-                ? 'bg-[#284B3C] text-white shadow-xs'
-                : 'text-[#727A73] hover:text-[#202722]'
-            }`}
-          >
-            <User size={15} strokeWidth={location.pathname === '/profile' ? 2.5 : 2} />
-            {location.pathname === '/profile' && <span>Profile</span>}
-          </NavLink>
+          {isAuthenticated ? (
+            <NavLink
+              to="/profile"
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
+                location.pathname === '/profile'
+                  ? 'bg-[#284B3C] text-white shadow-xs'
+                  : 'text-[#727A73] hover:text-[#202722]'
+              }`}
+            >
+              <User size={15} strokeWidth={location.pathname === '/profile' ? 2.5 : 2} />
+              {location.pathname === '/profile' && <span>Profile</span>}
+            </NavLink>
+          ) : (
+            <Link
+              to={`/login?redirect=${encodeURIComponent(location.pathname)}`}
+              className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-[#727A73] hover:text-[#202722]"
+            >
+              <LogIn size={15} />
+            </Link>
+          )}
         </nav>
       </div>
     </div>

@@ -42,6 +42,10 @@ export interface Stay {
     cycleMinutes: number
     note: string
   }
+  coordinates?: {
+    lat: number
+    lng: number
+  }
   status?: 'Published' | 'Pending Review' | 'Draft' | 'Archived'
   verificationStatus?: 'Pending' | 'Approved' | 'Needs Corrections' | 'Rejected'
   verificationNotes?: string
@@ -522,5 +526,156 @@ export const STAYS: Stay[] = [
     },
   },
 ]
+
+// 44 additional realistic hostels, PGs, and co-living spaces around MRU Hyderabad (50 total)
+const EXTRA_STAY_SEEDS: Array<{
+  name: string
+  type: StayType
+  gender: Gender
+  price: number
+  distance: number
+  rating: number
+  reviews: number
+  area: string
+  food: string
+  wifi: string
+  image: string
+  lat: number
+  lng: number
+}> = [
+  { name: 'Sri Sai Premium Hostel', type: 'Hostel', gender: 'Boys', price: 7500, distance: 1.2, rating: 4.6, reviews: 1200, area: 'Maisammaguda, Near MRU', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5592, lng: 78.4514 },
+  { name: 'Deccan Scholar Residency', type: 'Hostel', gender: 'Co-ed', price: 9200, distance: 0.5, rating: 4.8, reviews: 312, area: 'MRU Main Gate Road', food: '3 meals included', wifi: '500 Mbps dedicated', image: '/images/stay-3.jpg', lat: 17.5578, lng: 78.4498 },
+  { name: 'Maisammaguda Nest PG', type: 'PG', gender: 'Girls', price: 7800, distance: 0.7, rating: 4.7, reviews: 248, area: 'Maisammaguda, Hyderabad', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5551, lng: 78.4469 },
+  { name: 'Kompally Elite Co-Living', type: 'Co-living', gender: 'Co-ed', price: 11800, distance: 1.9, rating: 4.8, reviews: 194, area: 'Kompally Main Road', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5495, lng: 78.4621 },
+  { name: 'Dulapally Green PG', type: 'PG', gender: 'Boys', price: 6900, distance: 1.1, rating: 4.4, reviews: 176, area: 'Dulapally Cross Road', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5608, lng: 78.4425 },
+  { name: 'Nizam Heritage Hostel', type: 'Hostel', gender: 'Boys', price: 8400, distance: 0.8, rating: 4.6, reviews: 289, area: 'Maisammaguda Phase 2', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5584, lng: 78.4532 },
+  { name: 'Lakshmi Venkateswara Girls PG', type: 'PG', gender: 'Girls', price: 7200, distance: 0.6, rating: 4.7, reviews: 342, area: 'Near MRU Gate 2', food: '3 meals included', wifi: '250 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5561, lng: 78.4508 },
+  { name: 'Gundlapochampally Study Hub', type: 'Co-living', gender: 'Co-ed', price: 10900, distance: 1.5, rating: 4.7, reviews: 158, area: 'Gundlapochampally', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/stay-3.jpg', lat: 17.5642, lng: 78.4551 },
+  { name: 'Banyan Tree Student Homes', type: 'PG', gender: 'Co-ed', price: 8800, distance: 0.9, rating: 4.5, reviews: 210, area: 'Maisammaguda Central', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5542, lng: 78.4519 },
+  { name: 'Surya Executive Boys Hostel', type: 'Hostel', gender: 'Boys', price: 7100, distance: 1.3, rating: 4.3, reviews: 145, area: 'Dulapally, Hyderabad', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5621, lng: 78.4452 },
+  { name: 'Ananya Comforts Girls Hostel', type: 'Hostel', gender: 'Girls', price: 8600, distance: 0.5, rating: 4.8, reviews: 378, area: 'MRU Campus Lane', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5572, lng: 78.4472 },
+  { name: 'Pinecone Co-Living Studio', type: 'Co-living', gender: 'Co-ed', price: 13200, distance: 1.8, rating: 4.9, reviews: 267, area: 'Kompally Enclave', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5478, lng: 78.4594 },
+  { name: 'Vignan Scholar PG', type: 'PG', gender: 'Boys', price: 6600, distance: 1.4, rating: 4.4, reviews: 132, area: 'Maisammaguda East', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5535, lng: 78.4562 },
+  { name: 'Padmavathi Luxury Girls PG', type: 'PG', gender: 'Girls', price: 9100, distance: 0.8, rating: 4.7, reviews: 294, area: 'Near MRU Gate 1', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-3.jpg', lat: 17.5558, lng: 78.4488 },
+  { name: 'Telangana Techies Hostel', type: 'Hostel', gender: 'Boys', price: 7900, distance: 1.0, rating: 4.5, reviews: 188, area: 'Maisammaguda Circle', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5598, lng: 78.4478 },
+  { name: 'Oakridge Student Lofts', type: 'Co-living', gender: 'Co-ed', price: 12400, distance: 1.6, rating: 4.8, reviews: 221, area: 'Kompally Heights', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5508, lng: 78.4638 },
+  { name: 'Sai Krupa Boys PG', type: 'PG', gender: 'Boys', price: 6400, distance: 1.7, rating: 4.2, reviews: 118, area: 'Bahadurpally Road', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5655, lng: 78.4412 },
+  { name: 'Vasundhara Girls Residence', type: 'Hostel', gender: 'Girls', price: 8200, distance: 0.7, rating: 4.6, reviews: 256, area: 'Maisammaguda West', food: '3 meals included', wifi: '250 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5546, lng: 78.4448 },
+  { name: 'Campus Edge Co-Living', type: 'Co-living', gender: 'Co-ed', price: 10400, distance: 0.4, rating: 4.8, reviews: 412, area: 'Opposite MRU Gate', food: '3 meals included', wifi: '500 Mbps dedicated', image: '/images/stay-3.jpg', lat: 17.5569, lng: 78.4491 },
+  { name: 'Sri Balaji Executive Hostel', type: 'Hostel', gender: 'Boys', price: 7600, distance: 1.1, rating: 4.5, reviews: 205, area: 'Dulapally Main Road', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5615, lng: 78.4495 },
+  { name: 'Meenakshi Serenity PG', type: 'PG', gender: 'Girls', price: 7900, distance: 0.9, rating: 4.6, reviews: 184, area: 'Maisammaguda South', food: '3 meals included', wifi: '250 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5528, lng: 78.4492 },
+  { name: 'Alwal Scholars Inn', type: 'Hostel', gender: 'Co-ed', price: 9500, distance: 2.2, rating: 4.5, reviews: 162, area: 'Alwal Main Road', food: 'Breakfast + dinner', wifi: '300 Mbps fiber', image: '/images/stay-3.jpg', lat: 17.5432, lng: 78.4685 },
+  { name: 'Pragathi Mens PG', type: 'PG', gender: 'Boys', price: 6800, distance: 1.2, rating: 4.3, reviews: 139, area: 'Maisammaguda', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5588, lng: 78.4441 },
+  { name: 'Emerald Courtyard Hostel', type: 'Hostel', gender: 'Girls', price: 9300, distance: 0.6, rating: 4.8, reviews: 315, area: 'MRU Back Gate', food: '3 meals included', wifi: '350 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5579, lng: 78.4459 },
+  { name: 'Medchal Road Co-Living', type: 'Co-living', gender: 'Co-ed', price: 11200, distance: 2.0, rating: 4.6, reviews: 148, area: 'Medchal Highway', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5515, lng: 78.4712 },
+  { name: 'Raghavendra Student PG', type: 'PG', gender: 'Boys', price: 7300, distance: 0.9, rating: 4.5, reviews: 192, area: 'Maisammaguda Lane 4', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5549, lng: 78.4538 },
+  { name: 'Lotus Bloom Girls PG', type: 'PG', gender: 'Girls', price: 8400, distance: 0.7, rating: 4.7, reviews: 263, area: 'Maisammaguda', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5564, lng: 78.4461 },
+  { name: 'Horizon Youth Hostel', type: 'Hostel', gender: 'Co-ed', price: 9800, distance: 1.3, rating: 4.6, reviews: 234, area: 'Dulapally Enclave', food: '3 meals included', wifi: '400 Mbps fiber', image: '/images/stay-3.jpg', lat: 17.5631, lng: 78.4518 },
+  { name: 'Kaveri Deluxe Boys Hostel', type: 'Hostel', gender: 'Boys', price: 7700, distance: 1.0, rating: 4.4, reviews: 171, area: 'Maisammaguda', food: '3 meals included', wifi: '250 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5595, lng: 78.4545 },
+  { name: 'Ivy League Co-Living', type: 'Co-living', gender: 'Co-ed', price: 12900, distance: 1.7, rating: 4.9, reviews: 288, area: 'Kompally', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5465, lng: 78.4615 },
+  { name: 'Srinivasa Comfort PG', type: 'PG', gender: 'Boys', price: 6500, distance: 1.5, rating: 4.3, reviews: 124, area: 'Gundlapochampally', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5651, lng: 78.4578 },
+  { name: 'Niharika Womens Hostel', type: 'Hostel', gender: 'Girls', price: 8100, distance: 0.8, rating: 4.7, reviews: 298, area: 'Maisammaguda', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5538, lng: 78.4475 },
+  { name: 'Zenith Campus Suites', type: 'Co-living', gender: 'Co-ed', price: 11500, distance: 1.1, rating: 4.7, reviews: 214, area: 'Near MRU Circle', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/stay-3.jpg', lat: 17.5582, lng: 78.4569 },
+  { name: 'Annapurna Boys PG', type: 'PG', gender: 'Boys', price: 7000, distance: 1.3, rating: 4.4, reviews: 156, area: 'Dulapally', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5612, lng: 78.4408 },
+  { name: 'Shanti Niketan Girls PG', type: 'PG', gender: 'Girls', price: 7600, distance: 0.9, rating: 4.6, reviews: 229, area: 'Maisammaguda', food: '3 meals included', wifi: '250 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5525, lng: 78.4511 },
+  { name: 'Pinnacle Student Residency', type: 'Hostel', gender: 'Boys', price: 8900, distance: 0.5, rating: 4.7, reviews: 334, area: 'MRU Main Road', food: '3 meals included', wifi: '400 Mbps fiber', image: '/images/stay-3.jpg', lat: 17.5575, lng: 78.4512 },
+  { name: 'Cedarwood Co-Living', type: 'Co-living', gender: 'Co-ed', price: 12100, distance: 1.8, rating: 4.8, reviews: 186, area: 'Kompally Phase 2', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5489, lng: 78.4562 },
+  { name: 'Ganga Yamuna Boys Hostel', type: 'Hostel', gender: 'Boys', price: 6700, distance: 1.6, rating: 4.2, reviews: 109, area: 'Bahadurpally', food: '3 meals included', wifi: '150 Mbps fiber', image: '/images/stay-4.jpg', lat: 17.5662, lng: 78.4455 },
+  { name: 'Aishwarya Luxury Girls PG', type: 'PG', gender: 'Girls', price: 9400, distance: 0.4, rating: 4.9, reviews: 405, area: 'MRU Gate 1', food: '3 meals included', wifi: '400 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5567, lng: 78.4479 },
+  { name: 'MetroLink Student Hostel', type: 'Hostel', gender: 'Co-ed', price: 8700, distance: 1.4, rating: 4.5, reviews: 198, area: 'Dulapally Cross', food: '3 meals included', wifi: '300 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5624, lng: 78.4534 },
+  { name: 'Tulsi Gardens PG', type: 'PG', gender: 'Girls', price: 7400, distance: 1.0, rating: 4.6, reviews: 217, area: 'Maisammaguda', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-2.jpg', lat: 17.5531, lng: 78.4458 },
+  { name: 'Vertex Study Hive', type: 'Co-living', gender: 'Co-ed', price: 10800, distance: 1.2, rating: 4.7, reviews: 243, area: 'Maisammaguda North', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/stay-3.jpg', lat: 17.5603, lng: 78.4501 },
+  { name: 'Sri Ganesh Mens Hostel', type: 'Hostel', gender: 'Boys', price: 7200, distance: 1.1, rating: 4.4, reviews: 165, area: 'Maisammaguda', food: '3 meals included', wifi: '200 Mbps fiber', image: '/images/stay-1.jpg', lat: 17.5554, lng: 78.4552 },
+  { name: 'Maple Leaf Co-Living', type: 'Co-living', gender: 'Co-ed', price: 13500, distance: 2.0, rating: 4.8, reviews: 276, area: 'Kompally Boulevard', food: 'Breakfast + dinner', wifi: '500 Mbps dedicated', image: '/images/hero-building.jpg', lat: 17.5458, lng: 78.4648 },
+]
+
+const MANAGERS = [
+  { name: 'Srinivas Rao', phone: '+91 98490 22104' },
+  { name: 'Kavitha Reddy', phone: '+91 98661 44512' },
+  { name: 'Harish Kumar', phone: '+91 97012 88340' },
+  { name: 'Padma Lakshmi', phone: '+91 99482 31095' },
+  { name: 'Naveen Chandra', phone: '+91 98854 76211' },
+  { name: 'Deepthi Sharma', phone: '+91 91770 55428' },
+]
+
+const GALLERY_POOL = [
+  '/images/stay-1.jpg',
+  '/images/stay-2.jpg',
+  '/images/stay-3.jpg',
+  '/images/stay-4.jpg',
+  '/images/hero-building.jpg',
+]
+
+EXTRA_STAY_SEEDS.forEach((seed, idx) => {
+  const id = seed.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  const manager = MANAGERS[idx % MANAGERS.length]
+  const walkMinutes = Math.max(4, Math.round(seed.distance * 12))
+  const cycleMinutes = Math.max(2, Math.round(seed.distance * 4))
+  const singlePrice = seed.price + 2800
+  const triplePrice = Math.max(5500, seed.price - 1500)
+
+  STAYS.push({
+    id,
+    name: seed.name,
+    type: seed.type,
+    gender: seed.gender,
+    price: seed.price,
+    distance: seed.distance,
+    rating: seed.rating,
+    reviews: seed.reviews,
+    roomOptions: 'Single · Double · Triple',
+    food: seed.food,
+    wifi: seed.wifi,
+    laundry: idx % 2 === 0 ? 'Twice a week' : 'Thrice a week',
+    bathroom: idx % 3 === 0 ? 'Attached Ensuite' : 'Attached',
+    image: seed.image,
+    gallery: [
+      seed.image,
+      GALLERY_POOL[(idx + 1) % GALLERY_POOL.length],
+      GALLERY_POOL[(idx + 2) % GALLERY_POOL.length],
+      GALLERY_POOL[(idx + 3) % GALLERY_POOL.length],
+    ],
+    area: seed.area,
+    verified: true,
+    description: `${seed.name} is a student-focused ${seed.type.toLowerCase()} in ${seed.area}, just ${seed.distance} km from MRU campus. Designed for comfortable daily living with high-speed ${seed.wifi}, hygienic ${seed.food.toLowerCase()}, 24/7 power backup, and biometric security.`,
+    roomTiers: [
+      { id: 'single', name: 'Private Single', price: singlePrice, type: 'Private Room', bath: 'Attached Ensuite', available: true },
+      { id: 'double', name: 'Double Sharing', price: seed.price, type: '2 Students Sharing', bath: 'Attached Ensuite', available: true },
+      { id: 'triple', name: 'Triple Sharing', price: triplePrice, type: '3 Students Sharing', bath: 'Attached', available: true },
+    ],
+    inclusions: [
+      `${seed.food} with hygienic dining hall`,
+      `High-speed ${seed.wifi} across all floors`,
+      '24/7 hot water, RO drinking water & power backup',
+      'Biometric entry, CCTV surveillance & warden support',
+      'Regular housekeeping and laundry service',
+    ],
+    dining: {
+      plan: seed.food,
+      schedule: 'Breakfast 7:30–9:30 AM · Lunch 12:30–2:30 PM · Dinner 8:00–10:00 PM',
+      notes: 'Balanced South & North Indian homestyle menu with weekly specials.',
+    },
+    rules: [
+      'Student ID required at check-in',
+      'Quiet study hours from 10:30 PM to 6:30 AM',
+      'Visitor entry logged at reception desk',
+    ],
+    commute: {
+      walkMinutes,
+      cycleMinutes,
+      note: `${seed.distance} km from MRU main gate along well-lit campus approach road.`,
+    },
+    coordinates: { lat: seed.lat, lng: seed.lng },
+    status: 'Published',
+    manager: {
+      name: manager.name,
+      phone: manager.phone,
+      hours: 'Mon – Sun: 9:00 AM – 8:00 PM',
+    },
+  })
+})
 
 export const MAX_COMPARE = 3

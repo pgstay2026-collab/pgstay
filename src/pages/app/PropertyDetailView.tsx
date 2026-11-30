@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft,
@@ -11,7 +12,6 @@ import {
   ChevronRight,
   X,
   Phone,
-  Calendar,
   Clock,
   ShieldCheck,
   UtensilsCrossed,
@@ -22,19 +22,33 @@ import {
   ArrowRight,
   Sparkles,
   Footprints,
+  Navigation,
+  Zap,
+  Cctv,
+  Bike,
+  Lock,
 } from 'lucide-react'
-import { type Stay, type RoomTier } from '../../data/stays'
+import { type RoomTier } from '../../data/stays'
 import { useStays } from '../../utils/staysStore'
 import { useSavedStays } from '../../utils/savedStays'
+import { useAuthSession } from '../../utils/authSession'
+import {
+  buildGoogleMapsDirectionsUrl,
+  MRU_DEFAULT_COORDS,
+  requestUserLocation,
+} from '../../utils/geoLocation'
 import { BrushstrokeAccent } from '../../components/common/BrushstrokeAccent'
 
 export default function PropertyDetailView() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const [stays] = useStays()
   const stay = stays.find((s) => s.id === id) || stays[0]
 
   const [savedIds, toggleSave] = useSavedStays()
   const isSaved = savedIds.includes(stay.id)
+  const { isAuthenticated } = useAuthSession()
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false)
 
   // Room tier selection
   const [selectedTier, setSelectedTier] = useState<RoomTier>(
@@ -98,6 +112,25 @@ export default function PropertyDetailView() {
   const handleScheduleVisit = (e: React.FormEvent) => {
     e.preventDefault()
     setInquirySuccess(true)
+  }
+
+  const handleGetDirections = async () => {
+    if (!isAuthenticated) {
+      setLoginPromptOpen(true)
+      return
+    }
+    const geo = await requestUserLocation()
+    const dest = stay.coordinates ?? MRU_DEFAULT_COORDS
+    const url = buildGoogleMapsDirectionsUrl(geo.coords, dest, 'walking')
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleContactProperty = () => {
+    if (!isAuthenticated) {
+      setLoginPromptOpen(true)
+      return
+    }
+    setContactModalOpen(true)
   }
 
   return (
@@ -312,132 +345,112 @@ export default function PropertyDetailView() {
               </span>
             </div>
 
-            {/* Inclusions & Living Amenities (Grouped into Experiential Clusters) */}
+            {/* Visual Facilities & Highlights Grid (Icon-first, low reading burden) */}
             <div className="space-y-4">
-              <div>
-                <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
-                  Living standards & facilities
-                </h2>
-                <p className="mt-1 text-xs text-[#727A73]">
-                  Zero broker markup. Direct university accommodation terms with electricity and Wi-Fi included.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
-                {/* Academic & Connectivity */}
-                <div className="p-4 rounded-2xl bg-white border border-[#F0EBE2] shadow-xs space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#284B3C]">
-                    <Wifi size={14} />
-                    <span>Study & Wi-Fi</span>
-                  </div>
-                  <p className="text-xs font-bold text-[#202722]">{stay.wifi}</p>
-                  <p className="text-[11px] text-[#727A73] leading-relaxed">High-throughput connection, study desk space, power backup.</p>
-                </div>
-
-                {/* Daily Mess & Food */}
-                <div className="p-4 rounded-2xl bg-white border border-[#F0EBE2] shadow-xs space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#D97757]">
-                    <UtensilsCrossed size={14} />
-                    <span>Daily Mess Plan</span>
-                  </div>
-                  <p className="text-xs font-bold text-[#202722]">{stay.dining.plan}</p>
-                  <p className="text-[11px] text-[#727A73] leading-relaxed">{stay.dining.schedule}</p>
-                </div>
-
-                {/* Housekeeping & Bath */}
-                <div className="p-4 rounded-2xl bg-white border border-[#F0EBE2] shadow-xs space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#284B3C]">
-                    <Shirt size={14} />
-                    <span>Comfort & Care</span>
-                  </div>
-                  <p className="text-xs font-bold text-[#202722]">{stay.laundry}</p>
-                  <p className="text-[11px] text-[#727A73] leading-relaxed">{stay.bathroom} • Daily room cleaning</p>
-                </div>
-              </div>
-
-              {/* Inclusions Checklist */}
-              <ul className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
-                {stay.inclusions.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs font-semibold text-[#202722]">
-                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#E8EFE8] text-[#284B3C]">
-                      <Check size={11} strokeWidth={2.5} />
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Illustrated Commute Route Infographic */}
-            <div className="rounded-3xl border border-[#F0EBE2] bg-white p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#284B3C] uppercase tracking-wider">
-                  <Footprints size={14} className="text-[#D97757]" />
-                  <span>Verified Commute Route to Campus</span>
-                </div>
-                <span className="text-xs font-bold text-[#202722] bg-[#E8EFE8] px-2.5 py-0.5 rounded-full">
-                  {stay.distance} km total
+                <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
+                  Facilities &amp; Perks
+                </h2>
+                <span className="rounded-full bg-[#E8EFE8] px-3 py-1 text-[11px] font-bold text-[#284B3C]">
+                  Zero Brokerage
                 </span>
               </div>
 
-              {/* Step Path */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
-                <div className="p-3 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2]">
-                  <span className="text-[10px] font-bold text-[#D97757] uppercase tracking-wider block mb-0.5">Origin</span>
-                  <p className="font-bold text-[#202722]">MRU Main Gate</p>
-                  <p className="text-[11px] text-[#727A73]">Gate security & transit stop</p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2]">
-                  <span className="text-[10px] font-bold text-[#284B3C] uppercase tracking-wider block mb-0.5">Corridor</span>
-                  <p className="font-bold text-[#202722]">Paved Pedestrian Route</p>
-                  <p className="text-[11px] text-[#727A73]">Street lights & active security patrol</p>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#F7F7F3] border border-[#F0EBE2]">
-                  <span className="text-[10px] font-bold text-[#284B3C] uppercase tracking-wider block mb-0.5">Arrival</span>
-                  <p className="font-bold text-[#202722]">{stay.name}</p>
-                  <p className="text-[11px] text-[#727A73]">~{stay.commute.walkMinutes} min walk ({stay.commute.cycleMinutes} min cycle)</p>
-                </div>
-              </div>
-
-              <p className="text-xs text-[#727A73] italic">
-                Caretaker Note: {stay.commute.note}
-              </p>
-            </div>
-
-            {/* Dining & Meal Schedule Details */}
-            <div>
-              <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
-                Dining & meal schedule
-              </h2>
-              <div className="mt-4 rounded-3xl border border-[#F0EBE2] bg-white p-6 shadow-xs">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D97757]">
-                  <UtensilsCrossed size={14} />
-                  <span>{stay.dining.plan}</span>
-                </div>
-                <p className="mt-2 text-sm font-bold text-[#202722]">
-                  {stay.dining.schedule}
-                </p>
-                <p className="mt-2 text-xs leading-relaxed text-[#727A73]">
-                  {stay.dining.notes}
-                </p>
-              </div>
-            </div>
-
-            {/* House Rules */}
-            <div>
-              <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
-                Community guidelines & rules
-              </h2>
-              <ul className="mt-4 space-y-2.5 border-t border-[#F0EBE2] pt-4">
-                {stay.rules.map((rule, idx) => (
-                  <li key={idx} className="flex items-start gap-3 text-xs font-medium text-[#202722]">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#D97757]" />
-                    <span>{rule}</span>
-                  </li>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Wifi, label: 'High-Speed Wi-Fi', value: stay.wifi.split(' ').slice(0, 2).join(' ') },
+                  { icon: UtensilsCrossed, label: 'Daily Meals', value: stay.food },
+                  { icon: Bath, label: 'Bathroom', value: stay.bathroom },
+                  { icon: Shirt, label: 'Laundry', value: stay.laundry },
+                  { icon: Zap, label: 'Power Backup', value: '24/7 DG & UPS' },
+                  { icon: Cctv, label: 'Security', value: 'CCTV & Biometric' },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div
+                    key={label}
+                    className="flex items-center gap-3 rounded-2xl border border-[#F0EBE2] bg-white p-3.5 shadow-xs"
+                  >
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE8] text-[#284B3C]">
+                      <Icon size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[#727A73]">{label}</p>
+                      <p className="truncate text-[13px] font-bold text-[#202722]">{value}</p>
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
+            </div>
+
+            {/* Visual Commute & Dining Strip */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {/* Commute Card */}
+              <div className="rounded-3xl border border-[#F0EBE2] bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#284B3C]">
+                    <MapPin size={14} className="text-[#D97757]" />
+                    Campus Commute
+                  </span>
+                  <span className="rounded-full bg-[#E8EFE8] px-2.5 py-0.5 text-[11px] font-bold text-[#284B3C]">
+                    {stay.distance} km
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2.5 rounded-2xl bg-[#F7F7F3] p-3">
+                    <Footprints size={18} className="text-[#284B3C]" />
+                    <div>
+                      <p className="text-[13px] font-extrabold text-[#202722]">{stay.commute.walkMinutes} min</p>
+                      <p className="text-[11px] text-[#727A73]">Walk</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 rounded-2xl bg-[#F7F7F3] p-3">
+                    <Bike size={18} className="text-[#D97757]" />
+                    <div>
+                      <p className="text-[13px] font-extrabold text-[#202722]">{stay.commute.cycleMinutes} min</p>
+                      <p className="text-[11px] text-[#727A73]">Cycle / Auto</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Dining Card */}
+              <div className="rounded-3xl border border-[#F0EBE2] bg-white p-5 shadow-xs">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D97757]">
+                  <UtensilsCrossed size={14} />
+                  <span>Dining Hours</span>
+                </div>
+                <p className="mt-2.5 text-[14px] font-extrabold text-[#202722]">
+                  {stay.dining.plan}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {stay.dining.schedule.split('·').map((slot) => (
+                    <span
+                      key={slot}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#F7F7F3] px-2.5 py-1 text-[11px] font-semibold text-[#202722]"
+                    >
+                      <Clock size={11} className="text-[#284B3C]" />
+                      {slot.trim()}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Compact House Rules Pills */}
+            <div>
+              <h2 className="font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
+                House Guidelines
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {stay.rules.map((rule, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F0EBE2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#202722]"
+                  >
+                    <ShieldCheck size={13} className="text-[#284B3C]" />
+                    {rule}
+                  </span>
+                ))}
+              </div>
             </div>
 
           </div>
@@ -469,7 +482,7 @@ export default function PropertyDetailView() {
                 <div className="mt-6 space-y-3">
                   <button
                     type="button"
-                    onClick={() => setContactModalOpen(true)}
+                    onClick={handleContactProperty}
                     className="flex w-full items-center justify-center gap-2 rounded-full bg-[#284B3C] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#203D32] transition-colors"
                   >
                     <Phone size={14} />
@@ -478,11 +491,11 @@ export default function PropertyDetailView() {
 
                   <button
                     type="button"
-                    onClick={() => setContactModalOpen(true)}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-[#F0EBE2] bg-white py-3.5 px-6 text-xs font-bold text-[#202722] hover:border-[#284B3C] hover:bg-[#F7F7F3] transition-all"
+                    onClick={handleGetDirections}
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-[#284B3C]/25 bg-white py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-[#284B3C] hover:border-[#284B3C] hover:bg-[#E8EFE8]/60 transition-all"
                   >
-                    <Calendar size={14} />
-                    <span>Schedule Free Visit</span>
+                    <Navigation size={14} />
+                    <span>Directions</span>
                   </button>
                 </div>
 
@@ -525,94 +538,122 @@ export default function PropertyDetailView() {
             <p className="text-[10px] font-bold text-[#D97757] uppercase">{selectedTier.name}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setContactModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#284B3C] py-2.5 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm"
-          >
-            <Phone size={13} />
-            <span>Contact</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleGetDirections}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#284B3C]/25 bg-white py-2.5 px-4 text-xs font-bold text-[#284B3C]"
+            >
+              <Navigation size={13} />
+              <span>Directions</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleContactProperty}
+              className="inline-flex items-center gap-2 rounded-full bg-[#284B3C] py-2.5 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm"
+            >
+              <Phone size={13} />
+              <span>Contact</span>
+            </button>
+          </div>
         </div>
 
-        {/* ————— 4. FULL-SCREEN LIGHTBOX MODAL ————— */}
-        <AnimatePresence>
-          {lightboxOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex flex-col justify-between bg-black/90 p-4 backdrop-blur-xl sm:p-8"
-            >
-              <div className="flex items-center justify-between text-white">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#D97757]">
-                    {stay.name}
-                  </p>
-                  <p className="text-[11px] text-white/70">
-                    Photograph {activePhotoIdx + 1} of {gallery.length}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setLightboxOpen(false)}
-                  aria-label="Close gallery"
-                  className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="relative my-auto flex max-h-[75vh] w-full items-center justify-center">
-                <button
-                  type="button"
-                  onClick={() => setActivePhotoIdx((prev) => (prev - 1 + gallery.length) % gallery.length)}
-                  aria-label="Previous photograph"
-                  className="absolute left-2 z-10 flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 sm:left-4"
-                >
-                  <ChevronLeft size={22} />
-                </button>
-
-                <motion.img
-                  key={activePhotoIdx}
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
+        {/* ————— 4. FULL-SCREEN LIGHTBOX MODAL (PORTAL ABOVE HEADER) ————— */}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {lightboxOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`${stay.name} photo gallery`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  src={gallery[activePhotoIdx]}
-                  alt={`${stay.name} photo ${activePhotoIdx + 1}`}
-                  className="max-h-[75vh] max-w-full rounded-2xl object-contain shadow-2xl"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setActivePhotoIdx((prev) => (prev + 1) % gallery.length)}
-                  aria-label="Next photograph"
-                  className="absolute right-2 z-10 flex size-11 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 sm:right-4"
+                  className="fixed inset-0 z-[9999] flex flex-col justify-between bg-black/92 p-4 backdrop-blur-xl sm:p-8"
                 >
-                  <ChevronRight size={22} />
-                </button>
-              </div>
+                  <div className="flex items-center justify-between text-white">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-widest text-[#D97757]">
+                        {stay.name}
+                      </p>
+                      <p className="text-[11px] text-white/75">
+                        Photo {activePhotoIdx + 1} of {gallery.length} · Press Esc to close
+                      </p>
+                    </div>
 
-              {/* Thumbnails */}
-              <div className="mx-auto flex max-w-lg items-center gap-2 overflow-x-auto py-2">
-                {gallery.map((img, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setActivePhotoIdx(idx)}
-                    className={`relative size-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
-                      idx === activePhotoIdx ? 'border-[#D97757] scale-105' : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            </motion.div>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(false)}
+                      aria-label="Close gallery"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/25"
+                    >
+                      <X size={16} />
+                      <span>Close</span>
+                    </button>
+                  </div>
+
+                  <div className="relative my-auto flex max-h-[72vh] w-full items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePhotoIdx((prev) => (prev - 1 + gallery.length) % gallery.length)
+                      }
+                      aria-label="Previous photograph"
+                      className="absolute left-2 z-10 flex size-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/75 sm:left-4"
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+
+                    <motion.img
+                      key={activePhotoIdx}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.2 }}
+                      src={gallery[activePhotoIdx]}
+                      alt={`${stay.name} photo ${activePhotoIdx + 1}`}
+                      className="max-h-[72vh] max-w-full rounded-2xl object-contain shadow-2xl"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setActivePhotoIdx((prev) => (prev + 1) % gallery.length)}
+                      aria-label="Next photograph"
+                      className="absolute right-2 z-10 flex size-11 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-colors hover:bg-black/75 sm:right-4"
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                  </div>
+
+                  {/* Thumbnails (no vertical scrollbar) */}
+                  <div className="mx-auto flex max-w-xl items-center justify-center gap-2.5 overflow-x-auto overflow-y-hidden py-1.5">
+                    {gallery.map((img, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActivePhotoIdx(idx)}
+                        aria-label={`View photo ${idx + 1}`}
+                        className={`relative size-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                          idx === activePhotoIdx
+                            ? 'border-[#D97757] opacity-100'
+                            : 'border-transparent opacity-55 hover:opacity-90'
+                        }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`Thumbnail ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
 
         {/* ————— 5. CONTACT / SCHEDULE VISIT MODAL ————— */}
         <AnimatePresence>
@@ -725,6 +766,67 @@ export default function PropertyDetailView() {
                     </button>
                   </div>
                 )}
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* ————— LOGIN REQUIRED FOR DIRECTIONS MODAL ————— */}
+        <AnimatePresence>
+          {loginPromptOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setLoginPromptOpen(false)}
+                className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="relative z-10 w-full max-w-sm rounded-3xl border border-[#E5EAE6] bg-white p-6 shadow-2xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLoginPromptOpen(false)}
+                  aria-label="Close"
+                  className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-full bg-[#F7F7F3] text-[#5C6A62] hover:text-[#1C2E24]"
+                >
+                  <X size={16} />
+                </button>
+
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-[#E8EFE8] text-[#284B3C]">
+                  <Lock size={20} />
+                </div>
+
+                <h3 className="mt-4 text-lg font-extrabold text-[#1C2E24]">
+                  Sign in for Directions
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#5C6A62]">
+                  Please log in to your student account first so we can route you from your current location to{' '}
+                  <strong className="text-[#1C2E24]">{stay.name}</strong> in Google Maps.
+                </p>
+
+                <div className="mt-6 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setLoginPromptOpen(false)}
+                    className="flex-1 rounded-full border border-[#E5EAE6] py-2.5 text-[13px] font-semibold text-[#5C6A62] hover:bg-[#F7F7F3]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/login?redirect=${encodeURIComponent(`/property/${stay.id}`)}`)
+                    }
+                    className="flex-1 rounded-full bg-[#284B3C] py-2.5 text-[13px] font-bold text-white hover:bg-[#203D32]"
+                  >
+                    Log In →
+                  </button>
+                </div>
               </motion.div>
             </div>
           )}

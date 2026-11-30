@@ -1,203 +1,256 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, MapPin, Star, ShieldCheck, IndianRupee, BadgeCheck, Sparkles } from 'lucide-react'
-import { BrushstrokeAccent } from './common/BrushstrokeAccent'
+import {
+  ArrowRight,
+  ChevronDown,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Star,
+  Zap,
+} from 'lucide-react'
 
-const MARQUEE = [
-  'MRU International Hostel', 'Vidyut Co-Living', 'Aravalli PG', 'Surajkund Residency',
-  'The Study Nest', 'Meera Niwas PG', 'Kiln House Co-Living', 'Aravalli Heights PG',
+const LOCATIONS = [
+  'Hyderabad',
+  'Maisammaguda',
+  'Dulapally',
+  'Kompally',
+  'Secunderabad',
+]
+
+const TRUST_ITEMS = [
+  { icon: ShieldCheck, label: 'Trusted by', sublabel: 'Students' },
+  { icon: MapPin, label: 'Nearby Options', sublabel: null },
+  { icon: Star, label: 'Real Reviews', sublabel: null },
+  { icon: Zap, label: 'Instant Enquiry', sublabel: null },
 ]
 
 export default function Hero() {
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [location, setLocation] = useState('Hyderabad')
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault()
+    const params = new URLSearchParams()
+    if (query.trim()) params.set('q', query.trim())
+    if (location) params.set('city', location)
+    const qs = params.toString()
+    navigate(qs ? `/explore?${qs}` : '/explore')
+  }
+
   return (
-    <section id="top" className="relative overflow-hidden bg-[#F7F7F3] pt-28 sm:pt-24 lg:pt-28">
-      {/* Giant ghost word */}
+    <section
+      id="top"
+      className="relative bg-[#F7F7F3] pt-28 sm:pt-32 lg:pt-36"
+    >
+      {/* Top-right soft sage organic circles contained within Hero */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-stencil text-[19vw] leading-none text-pine-900/[0.04] lg:text-[15rem]"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        YAHIN
+        <div className="absolute -top-24 right-[8%] h-[420px] w-[420px] rounded-full bg-[#DCE6DF]/55" />
+        <div className="absolute top-14 -right-24 h-[520px] w-[520px] rounded-full bg-[#E4ECE6]/70" />
       </div>
 
-      {/* Painterly subtle background wash */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none opacity-40 z-0">
-        <BrushstrokeAccent variant="wash" color="sage" className="w-full h-full" />
-      </div>
-
-      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-16">
-        {/* ————— LEFT ————— */}
-        <div className="max-w-xl">
+      {/* Main Hero Grid */}
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 pb-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-4 lg:pb-12">
+        {/* ————— LEFT COLUMN ————— */}
+        <div className="relative z-20 max-w-xl pt-4 lg:pt-2">
+          {/* Pill Badge */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="inline-flex items-center gap-2 rounded-full border border-pine-800/15 bg-white py-1.5 pl-2.5 pr-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]"
+            transition={{ duration: 0.45 }}
+            className="inline-flex items-center gap-2 rounded-full bg-[#E1EAE2] px-4 py-1.5 text-[12.5px] font-semibold text-[#233B2E]"
           >
-            <span className="size-1.5 rounded-full bg-[#D97757]" />
-            <MapPin size={13} strokeWidth={2.5} className="text-[#284B3C]" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#202722]">
-              Hostel & PG for MRU, Hyderabad
-            </span>
+            <MapPin size={14} strokeWidth={2.2} className="text-[#233B2E]" />
+            <span>Find • Compare • Stay</span>
           </motion.div>
 
+          {/* Headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 26 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-            className="mt-6 font-stencil text-[2.65rem] leading-[1.05] text-[#202722] sm:text-6xl lg:text-[4.2rem]"
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="mt-6 font-sans text-[2.75rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#1C2E24] sm:text-[3.75rem] lg:text-[4.45rem]"
           >
-            Find your stay.{' '}
-            <span className="relative inline-block text-[#284B3C]">
-              Feel at home.
-              <BrushstrokeAccent
-                variant="underline"
-                color="coral"
-                className="absolute -bottom-2.5 left-0 w-full h-4"
-              />
+            Your Perfect
+            <br />
+            PG{' '}
+            <span className="relative inline-block italic text-[#1C2E24]">
+              Awaits
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 260 22"
+                fill="none"
+                className="pointer-events-none absolute -bottom-2.5 left-0 w-full h-4"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M4 16C74 4 178 3 256 12"
+                  stroke="#2B4C3B"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                />
+              </svg>
             </span>
           </motion.h1>
 
+          {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="mt-6 max-w-md text-[15px] leading-7 text-[#727A73] sm:text-base font-normal"
-          >
-            YAHIN curates student hostels, PGs, and shared co-living spaces around MRU Hyderabad — zero broker calls, zero WhatsApp chaos, and total clarity on rent, meals, and walk times.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.28 }}
-            className="mt-8 flex flex-wrap items-center gap-4"
-          >
-            <a
-              href="#explore-stays"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#284B3C] py-3.5 pl-7 pr-5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#F7F7F3] shadow-[0_14px_35px_-12px_rgba(40,75,60,0.45)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#203D32]"
-            >
-              Explore Stays
-              <ArrowRight size={17} strokeWidth={2.5} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
-            <a
-              href="#compare"
-              className="inline-flex items-center gap-2 rounded-full border border-[#284B3C]/25 bg-white px-6 py-3.5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-[#202722] transition-all hover:border-[#284B3C] hover:bg-[#284B3C] hover:text-[#F7F7F3]"
-            >
-              Compare Stays
-            </a>
-          </motion.div>
-
-          {/* Proof strip */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.4 }}
-            className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 pt-6 border-t border-[#F0EBE2]"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="flex -space-x-2">
-                {['AR', 'SK', 'PM', 'NI'].map((i, idx) => (
-                  <span key={idx} className="flex size-7 items-center justify-center rounded-full border-2 border-white bg-[#284B3C] text-[9px] font-bold text-white shadow-xs">
-                    {i}
-                  </span>
-                ))}
-              </div>
-              <div className="leading-tight">
-                <p className="text-[13px] font-bold text-[#202722]">2,400+ students</p>
-                <p className="text-[10.5px] font-medium text-[#727A73]">browsed verified stays</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Star size={16} className="fill-[#D97757] text-[#D97757]" />
-              <div className="leading-tight">
-                <p className="text-[13px] font-bold text-[#202722]">4.8 / 5 satisfaction</p>
-                <p className="text-[10.5px] font-medium text-[#727A73]">from student reviews</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={17} className="text-[#284B3C]" />
-              <div className="leading-tight">
-                <p className="text-[13px] font-bold text-[#202722]">Zero Brokerage</p>
-                <p className="text-[10.5px] font-medium text-[#727A73]">direct caretaker contact</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* ————— RIGHT : image collage ————— */}
-        <div className="relative mx-auto w-full max-w-md sm:max-w-lg lg:max-w-none">
-          {/* Subtle brushstroke swoosh behind image */}
-          <div aria-hidden="true" className="absolute -top-6 -left-6 z-0 w-44 h-24 pointer-events-none opacity-40">
-            <BrushstrokeAccent variant="swoosh" color="forest" className="w-full h-full" />
-          </div>
-
-          {/* Main image */}
-          <motion.figure
-            initial={{ opacity: 0, scale: 0.94, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="relative z-10 ml-auto w-[82%] overflow-hidden rounded-[2.2rem] rounded-tr-[5rem] shadow-soft border border-white"
-          >
-            <img
-              src="/images/stay-1.jpg"
-              alt="Modern verified hostel building near Manav Rachna University"
-              className="aspect-[4/5.2] w-full object-cover"
-            />
-            <figcaption className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-pine-950/80 py-1.5 pl-2.5 pr-3 text-[10.5px] font-bold uppercase tracking-[0.14em] text-ivory-100 backdrop-blur-md">
-              <BadgeCheck size={13} className="text-[#D97757]" /> Vidyut Co-Living · 0.6 km
-            </figcaption>
-          </motion.figure>
-
-          {/* Secondary polaroid */}
-          <motion.figure
-            initial={{ opacity: 0, x: -30, rotate: -8 }}
-            animate={{ opacity: 1, x: 0, rotate: -4 }}
-            transition={{ duration: 0.7, delay: 0.35 }}
-            className="absolute bottom-20 left-0 z-20 w-[42%] -rotate-4 rounded-2xl border-[6px] border-white bg-white shadow-card sm:bottom-24"
-          >
-            <img
-              src="/images/stay-2.jpg"
-              alt="Students in a shared stay room near MRU"
-              className="aspect-[4/3.1] w-full rounded-lg object-cover"
-            />
-            <figcaption className="pt-2 pb-1 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-[#284B3C]">
-              Surajkund Residency
-            </figcaption>
-          </motion.figure>
-
-          {/* Floating starting rent card */}
-          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className="absolute -bottom-4 right-2 z-20 flex items-center gap-3 rounded-2xl border border-[#F0EBE2] bg-white py-2.5 pl-3.5 pr-4 shadow-card backdrop-blur"
+            transition={{ duration: 0.55, delay: 0.16 }}
+            className="mt-6 max-w-[465px] text-[15.5px] leading-[1.6] text-[#4F5D55] sm:text-[17px]"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8EFE8] text-[#284B3C]">
-              <IndianRupee size={18} strokeWidth={2.4} />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[15px] font-extrabold text-[#202722]">
-                ₹6,200<span className="text-[11px] font-normal text-[#727A73]">/mo</span>
-              </span>
-              <span className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#727A73]">
-                Starting rent near MRU
-              </span>
-            </span>
-          </motion.div>
+            Discover the best hostels and PG accommodations near your college.
+            Live comfortably, stay connected.
+          </motion.p>
+
+          {/* Search Pill Bar */}
+          <motion.form
+            onSubmit={handleSearch}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.24 }}
+            className="mt-9 flex w-full max-w-[590px] flex-col gap-2 rounded-3xl border border-[#E5EAE6] bg-white p-2 shadow-[0_18px_45px_-12px_rgba(20,40,30,0.12)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full"
+          >
+            {/* Search input */}
+            <div className="flex flex-1 items-center gap-3 px-4 py-2 sm:py-1.5">
+              <Search
+                size={18}
+                strokeWidth={2}
+                className="shrink-0 text-[#233B2E]"
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search near your college or locality..."
+                aria-label="Search near your college or locality"
+                className="w-full bg-transparent text-[14px] font-medium text-[#1C2E24] placeholder:text-[#7D8982] focus:outline-none"
+              />
+            </div>
+
+            {/* Divider */}
+            <div className="hidden h-7 w-px shrink-0 bg-[#E5EAE6] sm:block" />
+
+            {/* Location selector */}
+            <div className="relative flex items-center gap-2 border-t border-[#EFF2EF] px-4 py-2 sm:border-t-0 sm:py-1.5">
+              <MapPin
+                size={17}
+                strokeWidth={2}
+                className="shrink-0 text-[#233B2E]"
+              />
+              <select
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                aria-label="Select city or locality"
+                className="appearance-none bg-transparent pr-5 text-[14px] font-semibold text-[#1C2E24] focus:outline-none cursor-pointer"
+              >
+                {LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={15}
+                strokeWidth={2.2}
+                className="pointer-events-none absolute right-3.5 text-[#5A6860]"
+              />
+            </div>
+
+            {/* Search button */}
+            <button
+              type="submit"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#223D2F] px-6 py-3 text-[14px] font-bold text-white transition-all hover:bg-[#192F24]"
+            >
+              <span>Search</span>
+              <ArrowRight
+                size={16}
+                strokeWidth={2.2}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </button>
+          </motion.form>
         </div>
+
+        {/* ————— RIGHT COLUMN : ARCHITECTURAL IMAGE ————— */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.12 }}
+          className="relative z-10 mx-auto w-full max-w-xl lg:max-w-none"
+        >
+          <div className="relative overflow-hidden rounded-[2rem]">
+            <img
+              src="/images/hero-building.jpg"
+              alt="Modern student PG and hostel residence"
+              className="aspect-[4/3] w-full object-cover"
+            />
+            {/* Smooth edge fades so building blends cleanly into #F7F7F3 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#F7F7F3] via-[#F7F7F3]/75 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#F7F7F3] via-[#F7F7F3]/40 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F7F7F3] via-[#F7F7F3]/75 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#F7F7F3] via-[#F7F7F3]/60 to-transparent"
+            />
+          </div>
+        </motion.div>
       </div>
 
-      {/* Marquee of verified properties */}
-      <div className="relative border-t border-[#F0EBE2] bg-[#203D32] py-3">
-        <div className="flex overflow-hidden">
-          <div className="animate-marquee flex shrink-0 items-center whitespace-nowrap">
-            {[...MARQUEE, ...MARQUEE].map((name, i) => (
-              <span key={i} className="mx-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F7F7F3]/75">
-                <span className="size-1 rounded-full bg-[#D97757]" />
-                {name}
-              </span>
-            ))}
-          </div>
-        </div>
+      {/* ————— BOTTOM TRUST STRIP ————— */}
+      <div className="relative z-20 mx-auto max-w-5xl px-5 pb-14 pt-4 sm:px-6 lg:pb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.35 }}
+          className="grid grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-4"
+        >
+          {TRUST_ITEMS.map(({ icon: Icon, label, sublabel }) => (
+            <div
+              key={label}
+              className="flex items-center justify-center gap-3 text-[#1C2E24]"
+            >
+              <Icon size={22} strokeWidth={1.75} className="shrink-0 text-[#223D2F]" />
+              <div className="text-[13px] font-semibold leading-tight text-[#23332A]">
+                <p>{label}</p>
+                {sublabel && <p>{sublabel}</p>}
+              </div>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Gentle curved bottom transition */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden leading-none"
+      >
+        <svg
+          viewBox="0 0 1440 56"
+          fill="none"
+          preserveAspectRatio="none"
+          className="h-7 w-full sm:h-10"
+        >
+          <path
+            d="M0 36C360 -4 1080 -4 1440 36V56H0V36Z"
+            fill="#F7F7F3"
+          />
+        </svg>
       </div>
     </section>
   )

@@ -5,6 +5,7 @@ export interface UserProfile {
   email: string
   phone: string
   university: string
+  location?: string
   studentId: string
   avatarType: 'initials' | 'art'
   avatarColor: string
@@ -12,30 +13,31 @@ export interface UserProfile {
 
 export interface StayPreferences {
   accommodationType: 'Hostel' | 'PG' | 'Any'
-  budgetRange: 'under-8k' | '8k-12k' | '12k-plus' | 'flexible'
+  budgetRange: '3k-8k' | 'under-8k' | '8k-12k' | '12k-plus' | 'flexible'
   roomArrangement: 'Single' | '2-Sharing' | '3-Sharing' | 'Any'
-  foodPreference: 'Vegetarian' | 'Eggetarian / Non-Veg' | 'Self-cook / No Mess' | 'Any'
+  foodPreference: 'Veg / Non-Veg' | 'Vegetarian' | 'Eggetarian / Non-Veg' | 'Self-cook / No Mess' | 'Any'
 }
 
 const DEFAULT_PROFILE: UserProfile = {
-  name: 'Aarav Sharma',
-  email: 'aarav.sharma@mru.edu.in',
+  name: 'Prashanth Poloju',
+  email: 'prashanth.poloju@gmail.com',
   phone: '+91 98104 22391',
-  university: 'Manav Rachna University',
-  studentId: 'MRU-2024-ENG-0842',
+  university: 'Malla Reddy University (MRU)',
+  location: 'Hyderabad, Telangana',
+  studentId: 'MRU-2026-ENG-0842',
   avatarType: 'initials',
-  avatarColor: '#284B3C',
+  avatarColor: '#223D2F',
 }
 
 const DEFAULT_PREFERENCES: StayPreferences = {
-  accommodationType: 'Hostel',
-  budgetRange: '8k-12k',
-  roomArrangement: '2-Sharing',
-  foodPreference: 'Vegetarian',
+  accommodationType: 'Any',
+  budgetRange: '3k-8k',
+  roomArrangement: 'Any',
+  foodPreference: 'Veg / Non-Veg',
 }
 
-const PROFILE_KEY = 'yahin_user_profile'
-const PREFERENCES_KEY = 'yahin_stay_preferences'
+const PROFILE_KEY = 'yahin_user_profile_v2'
+const PREFERENCES_KEY = 'yahin_stay_preferences_v2'
 const PROFILE_EVENT = 'yahin_user_profile_updated'
 const PREFERENCES_EVENT = 'yahin_stay_preferences_updated'
 
