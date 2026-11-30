@@ -17,9 +17,12 @@ import { type Stay } from '../../data/stays'
 import { useStays } from '../../utils/staysStore'
 import { useComparedStays, MAX_COMPARE } from '../../utils/compareStays'
 import { useNearbyStays } from '../../utils/geoLocation'
+import { useAuthSession } from '../../utils/authSession'
+import { AuthGateOverlay } from '../../components/common/AuthGateOverlay'
 
 export default function CompareView() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuthSession()
   const [rawStays] = useStays()
   const { nearbyStays: stays } = useNearbyStays(rawStays)
   const [comparedIds, toggleCompare, , clearCompare] = useComparedStays()
@@ -236,8 +239,15 @@ export default function CompareView() {
               })}
             </div>
 
-            {/* Mobile-Native Stacked Comparison (320px–767px, zero horizontal scroll) */}
-            <div className="space-y-4 md:hidden">
+            {/* Comparison Details (Gated until logged in) */}
+            <AuthGateOverlay
+              isAuthenticated={isAuthenticated}
+              title="Sign in to unlock full comparison"
+              description="Log in or sign up to compare monthly deposits, Wi-Fi speeds, commute times, and meal plans side by side."
+              redirectTo="/compare"
+            >
+              {/* Mobile-Native Stacked Comparison (320px–767px, zero horizontal scroll) */}
+              <div className="space-y-4 md:hidden">
               {[
                 {
                   title: 'Monthly Cost',
@@ -481,6 +491,7 @@ export default function CompareView() {
                 </tbody>
               </table>
             </div>
+            </AuthGateOverlay>
           </div>
         )}
       </div>

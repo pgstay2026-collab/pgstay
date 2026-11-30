@@ -38,6 +38,7 @@ import {
   requestUserLocation,
 } from '../../utils/geoLocation'
 import { BrushstrokeAccent } from '../../components/common/BrushstrokeAccent'
+import { AuthGateOverlay } from '../../components/common/AuthGateOverlay'
 
 export default function PropertyDetailView() {
   const { id } = useParams<{ id: string }>()
@@ -97,6 +98,10 @@ export default function PropertyDetailView() {
   }, [lightboxOpen, gallery.length])
 
   const openLightbox = (index: number) => {
+    if (!isAuthenticated && index > 0) {
+      setLoginPromptOpen(true)
+      return
+    }
     setActivePhotoIdx(index)
     setLightboxOpen(true)
   }
@@ -333,100 +338,110 @@ export default function PropertyDetailView() {
               </p>
             </div>
 
-            {/* Open Facilities List (No card boxes around each facility) */}
-            <div className="border-t border-[#E3E7E2] pt-8">
-              <div className="flex items-center justify-between">
-                <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
-                  Facilities &amp; Perks
-                </h2>
-                <span className="text-xs font-bold text-[#284B3C]">
-                  Zero Brokerage
-                </span>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
-                {[
-                  { icon: Wifi, label: 'High-Speed Wi-Fi', value: stay.wifi.split(' ').slice(0, 2).join(' ') },
-                  { icon: UtensilsCrossed, label: 'Daily Meals', value: stay.food },
-                  { icon: Bath, label: 'Bathroom', value: stay.bathroom },
-                  { icon: Shirt, label: 'Laundry', value: stay.laundry },
-                  { icon: Zap, label: 'Power Backup', value: '24/7 DG & UPS' },
-                  { icon: Cctv, label: 'Security', value: 'CCTV & Biometric' },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-3.5">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E1EAE2] text-[#223D2F]">
-                      <Icon size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[#727A73]">{label}</p>
-                      <p className="truncate text-[13.5px] font-bold text-[#202722]">{value}</p>
-                    </div>
+            {/* Gated Details: Facilities, Commute, Dining & House Guidelines */}
+            <AuthGateOverlay
+              isAuthenticated={isAuthenticated}
+              title="Sign in to unlock full hostel info"
+              description="Log in or create a free student account to view Wi-Fi specs, meal timings, house rules, and caretaker phone number."
+              redirectTo={`/property/${stay.id}`}
+            >
+              <div className="space-y-10">
+                {/* Open Facilities List */}
+                <div className="border-t border-[#E3E7E2] pt-8">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
+                      Facilities &amp; Perks
+                    </h2>
+                    <span className="text-xs font-bold text-[#284B3C]">
+                      Zero Brokerage
+                    </span>
                   </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Open Commute & Dining Split (Border-top editorial layout, zero nested boxes) */}
-            <div className="grid grid-cols-1 gap-8 border-t border-[#E3E7E2] pt-8 sm:grid-cols-2">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#284B3C]">
-                  <MapPin size={14} className="text-[#D97757]" />
-                  <span>Campus Commute · {stay.distance} km</span>
-                </div>
-                <div className="mt-4 flex items-center gap-8">
-                  <div className="flex items-center gap-2.5">
-                    <Footprints size={20} className="text-[#284B3C]" />
-                    <div>
-                      <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.walkMinutes} min</p>
-                      <p className="text-[11.5px] text-[#727A73]">Walk</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Bike size={20} className="text-[#D97757]" />
-                    <div>
-                      <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.cycleMinutes} min</p>
-                      <p className="text-[11.5px] text-[#727A73]">Cycle / Auto</p>
-                    </div>
+                  <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+                    {[
+                      { icon: Wifi, label: 'High-Speed Wi-Fi', value: stay.wifi.split(' ').slice(0, 2).join(' ') },
+                      { icon: UtensilsCrossed, label: 'Daily Meals', value: stay.food },
+                      { icon: Bath, label: 'Bathroom', value: stay.bathroom },
+                      { icon: Shirt, label: 'Laundry', value: stay.laundry },
+                      { icon: Zap, label: 'Power Backup', value: '24/7 DG & UPS' },
+                      { icon: Cctv, label: 'Security', value: 'CCTV & Biometric' },
+                    ].map(({ icon: Icon, label, value }) => (
+                      <div key={label} className="flex items-center gap-3.5">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E1EAE2] text-[#223D2F]">
+                          <Icon size={18} />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold text-[#727A73]">{label}</p>
+                          <p className="truncate text-[13.5px] font-bold text-[#202722]">{value}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
 
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D97757]">
-                  <UtensilsCrossed size={14} />
-                  <span>Dining Hours · {stay.dining.plan}</span>
+                {/* Open Commute & Dining Split */}
+                <div className="grid grid-cols-1 gap-8 border-t border-[#E3E7E2] pt-8 sm:grid-cols-2">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#284B3C]">
+                      <MapPin size={14} className="text-[#D97757]" />
+                      <span>Campus Commute · {stay.distance} km</span>
+                    </div>
+                    <div className="mt-4 flex items-center gap-8">
+                      <div className="flex items-center gap-2.5">
+                        <Footprints size={20} className="text-[#284B3C]" />
+                        <div>
+                          <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.walkMinutes} min</p>
+                          <p className="text-[11.5px] text-[#727A73]">Walk</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Bike size={20} className="text-[#D97757]" />
+                        <div>
+                          <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.cycleMinutes} min</p>
+                          <p className="text-[11.5px] text-[#727A73]">Cycle / Auto</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D97757]">
+                      <UtensilsCrossed size={14} />
+                      <span>Dining Hours · {stay.dining.plan}</span>
+                    </div>
+                    <div className="mt-3.5 space-y-1.5">
+                      {stay.dining.schedule.split('·').map((slot) => (
+                        <p
+                          key={slot}
+                          className="flex items-center gap-2 text-[13px] font-semibold text-[#202722]"
+                        >
+                          <Clock size={13} className="text-[#284B3C] shrink-0" />
+                          <span>{slot.trim()}</span>
+                        </p>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-3.5 space-y-1.5">
-                  {stay.dining.schedule.split('·').map((slot) => (
-                    <p
-                      key={slot}
-                      className="flex items-center gap-2 text-[13px] font-semibold text-[#202722]"
-                    >
-                      <Clock size={13} className="text-[#284B3C] shrink-0" />
-                      <span>{slot.trim()}</span>
-                    </p>
-                  ))}
+
+                {/* Open House Guidelines List */}
+                <div className="border-t border-[#E3E7E2] pt-8">
+                  <h2 className="font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
+                    House Guidelines
+                  </h2>
+                  <ul className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {stay.rules.map((rule, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-center gap-2.5 text-[13px] font-medium text-[#3F4F45]"
+                      >
+                        <ShieldCheck size={15} className="shrink-0 text-[#284B3C]" />
+                        <span>{rule}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            </div>
-
-            {/* Open House Guidelines List */}
-            <div className="border-t border-[#E3E7E2] pt-8">
-              <h2 className="font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
-                House Guidelines
-              </h2>
-              <ul className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {stay.rules.map((rule, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-center gap-2.5 text-[13px] font-medium text-[#3F4F45]"
-                  >
-                    <ShieldCheck size={15} className="shrink-0 text-[#284B3C]" />
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </AuthGateOverlay>
 
           </div>
 
@@ -471,22 +486,44 @@ export default function PropertyDetailView() {
                   </button>
                 </div>
 
-                {/* Integrated On-Site Caretaker Row (No separate stacked box) */}
+                {/* Integrated On-Site Caretaker Row (Masked until logged in) */}
                 <div className="mt-6 flex items-center justify-between border-t border-[#EDF1EE] pt-5">
-                  <div>
-                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#727A73]">
-                      On-Site Caretaker
-                    </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#202722]">{stay.manager.name}</p>
-                    <p className="text-[11.5px] text-[#727A73]">{stay.manager.hours}</p>
-                  </div>
-                  <a
-                    href={`tel:${stay.manager.phone.replace(/\s+/g, '')}`}
-                    className="inline-flex size-10 items-center justify-center rounded-full bg-[#E8EFE8] text-[#284B3C] transition-transform hover:scale-105"
-                    aria-label={`Call ${stay.manager.name}`}
-                  >
-                    <Phone size={16} />
-                  </a>
+                  {isAuthenticated ? (
+                    <>
+                      <div>
+                        <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#727A73]">
+                          On-Site Caretaker
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#202722]">{stay.manager.name}</p>
+                        <p className="text-[11.5px] text-[#727A73]">{stay.manager.phone}</p>
+                      </div>
+                      <a
+                        href={`tel:${stay.manager.phone.replace(/\s+/g, '')}`}
+                        className="inline-flex size-10 items-center justify-center rounded-full bg-[#E8EFE8] text-[#284B3C] transition-transform hover:scale-105"
+                        aria-label={`Call ${stay.manager.name}`}
+                      >
+                        <Phone size={16} />
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#727A73]">
+                          On-Site Caretaker
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#202722]">Verified Owner</p>
+                        <p className="text-[11.5px] font-semibold text-[#727A73]">+91 ••••• •••••</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLoginPromptOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EFE8] px-3.5 py-2 text-[11.5px] font-bold text-[#284B3C] hover:bg-[#DCE6DF]"
+                      >
+                        <Lock size={12} />
+                        <span>Unlock</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

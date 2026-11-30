@@ -14,11 +14,13 @@ import {
   Utensils,
   ArrowRight,
   SlidersHorizontal,
+  Lock,
 } from 'lucide-react'
 import { type Stay, type StayType } from '../../data/stays'
 import { useStays } from '../../utils/staysStore'
 import { useSavedStays } from '../../utils/savedStays'
 import { useNearbyStays } from '../../utils/geoLocation'
+import { useAuthSession } from '../../utils/authSession'
 import { BrushstrokeAccent } from '../../components/common/BrushstrokeAccent'
 
 type BudgetFilter = 'all' | 'under-7500' | '7500-10000' | 'above-10000'
@@ -86,6 +88,7 @@ export default function ExploreView() {
   const [sortOpen, setSortOpen] = useState(false)
 
   const [savedIds, toggleSave] = useSavedStays()
+  const { isAuthenticated } = useAuthSession()
   const [rawStays] = useStays()
   const { nearbyStays: stays } = useNearbyStays(rawStays)
 
@@ -519,7 +522,7 @@ export default function ExploreView() {
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredStays.map((stay, idx) => {
+            {(isAuthenticated ? filteredStays : filteredStays.slice(0, 6)).map((stay, idx) => {
               const isSaved = savedIds.includes(stay.id)
               const approxWalkMins = Math.round(stay.distance * 12)
 
@@ -623,6 +626,29 @@ export default function ExploreView() {
                 </article>
               )
             })}
+          </div>
+        )}
+
+        {/* Auth Growth Gate when browsing unauthenticated */}
+        {!isAuthenticated && filteredStays.length > 6 && (
+          <div className="mt-12 rounded-3xl border border-[#DCE5DD] bg-white p-8 text-center shadow-[0_16px_45px_-16px_rgba(18,43,32,0.14)] sm:p-10">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#E1EAE2] text-[#223D2F]">
+              <Lock size={22} />
+            </div>
+            <h2 className="mt-4 text-xl font-extrabold text-[#1C2E24] sm:text-2xl">
+              {filteredStays.length - 6} more verified hostels &amp; PGs available
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-[#5C6A62]">
+              Create a free student account or log in to unlock all {filteredStays.length} stays, view caretaker phone numbers, and get Google Maps directions.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/login?redirect=%2Fexplore')}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#223D2F] px-7 py-3 text-[13.5px] font-bold text-white transition-all hover:bg-[#192F24] active:scale-[0.98]"
+            >
+              <span>Log In / Sign Up to Unlock All</span>
+              <ArrowRight size={15} />
+            </button>
           </div>
         )}
       </div>

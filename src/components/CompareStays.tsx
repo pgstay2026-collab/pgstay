@@ -1,5 +1,4 @@
 import { useState, useMemo, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   X,
@@ -16,10 +15,8 @@ import {
   Check,
   Sparkles,
   Zap,
-  Lock,
 } from 'lucide-react'
 import { useStays } from '../utils/staysStore'
-import { useAuthSession } from '../utils/authSession'
 import { MAX_COMPARE, type Stay } from '../data/stays'
 import { BrushstrokeAccent } from './common/BrushstrokeAccent'
 
@@ -33,7 +30,6 @@ interface Props {
 const formatINR = (n: number) => n.toLocaleString('en-IN')
 
 export default function CompareStays({ compare, toggleCompare, clearCompare, onContact }: Props) {
-  const { isAuthenticated } = useAuthSession()
   const [stays] = useStays()
   const [diffsOnly, setDiffsOnly] = useState(false)
 
@@ -189,31 +185,9 @@ export default function CompareStays({ compare, toggleCompare, clearCompare, onC
           </div>
         </div>
 
-        {/* Comparison Table (Gated behind Login) */}
-        <div className="relative mt-8">
-          {!isAuthenticated && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-3xl bg-[#F7F7F3]/70 p-6 backdrop-blur-md">
-              <div className="max-w-sm rounded-3xl border border-[#DCE5DD] bg-white p-6 text-center shadow-xl">
-                <div className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-[#E1EAE2] text-[#223D2F]">
-                  <Lock size={20} />
-                </div>
-                <h3 className="mt-3.5 text-lg font-extrabold text-[#1C2E24]">
-                  Sign in to Compare Stays
-                </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#5C6A62]">
-                  Create a free student account or log in to unlock side-by-side rent, walking distance, and meal comparisons.
-                </p>
-                <Link
-                  to="/login?redirect=%2Fcompare"
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#223D2F] px-6 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#192F24]"
-                >
-                  <span>Log In / Sign Up</span>
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          )}
-          <div className={`overflow-x-auto pb-4 [-webkit-overflow-scrolling:touch] ${!isAuthenticated ? 'select-none pointer-events-none' : ''}`}>
+        {/* Comparison Table */}
+        <div className="mt-8">
+          <div className="overflow-x-auto pb-4 [-webkit-overflow-scrolling:touch]">
             <div className="min-w-[640px] overflow-hidden rounded-3xl border border-[#F0EBE2] bg-white shadow-xs">
               
               {/* Property Header Row */}

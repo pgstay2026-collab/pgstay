@@ -11,7 +11,6 @@ import Footer from './components/Footer'
 import ContactModal from './components/ContactModal'
 import { STAYS, type Stay } from './data/stays'
 import AppShell from './components/AppShell'
-import RequireAuth from './components/RequireAuth'
 import ExploreView from './pages/app/ExploreView'
 import SavedView from './pages/app/SavedView'
 import CompareView from './pages/app/CompareView'
@@ -104,29 +103,14 @@ export default function App() {
           <Route
             path="/map"
             element={
-              <RequireAuth>
-                <Suspense fallback={<LoginFallback />}>
-                  <MapView />
-                </Suspense>
-              </RequireAuth>
+              <Suspense fallback={<LoginFallback />}>
+                <MapView />
+              </Suspense>
             }
           />
-          <Route
-            path="/profile"
-            element={
-              <RequireAuth>
-                <ProfileView />
-              </RequireAuth>
-            }
-          />
-          {/* Main Application Shell (Compulsory Auth) */}
-          <Route
-            element={
-              <RequireAuth>
-                <AppShell />
-              </RequireAuth>
-            }
-          >
+          <Route path="/profile" element={<ProfileView />} />
+          {/* Main Application Shell */}
+          <Route element={<AppShell />}>
             <Route path="/explore" element={<ExploreView />} />
             <Route path="/saved" element={<SavedView />} />
             <Route path="/compare" element={<CompareView />} />
