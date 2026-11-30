@@ -299,8 +299,8 @@ export default function ExploreView() {
               })}
             </div>
 
-            {/* Filter Dropdowns */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Filter Dropdowns (2-col clean grid on mobile, inline flex on sm+) */}
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
               {/* Budget Popover */}
               <div className="relative">
                 <button

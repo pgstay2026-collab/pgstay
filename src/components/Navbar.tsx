@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import Logo from './Logo'
 import { useAuthSession } from '../utils/authSession'
@@ -112,9 +113,9 @@ export default function Navbar() {
             )}
             <Link
               to="/map"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-pine-800 py-2 pl-4 pr-3 text-[12px] font-extrabold uppercase tracking-[0.08em] text-ivory-50 transition-all hover:bg-pine-700"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-pine-800 py-2 px-3 sm:pl-4 sm:pr-3 text-[11px] sm:text-[12px] font-extrabold uppercase tracking-[0.06em] sm:tracking-[0.08em] text-ivory-50 transition-all hover:bg-pine-700 active:scale-[0.98]"
             >
-              Find My Stay
+              <span>Find My Stay</span>
               <ArrowRight size={14} strokeWidth={2.5} className="transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
 
@@ -131,52 +132,60 @@ export default function Navbar() {
         </div>
 
         {/* Mobile panel */}
-        {open && (
-          <div className="border-t border-pine-900/10 bg-ivory-100/97 backdrop-blur-xl md:hidden">
-            <div className="space-y-1 px-5 pb-6 pt-3">
-              {LINKS.map((l) =>
-                l.isRoute ? (
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden border-t border-pine-900/10 bg-ivory-100/97 backdrop-blur-xl md:hidden"
+            >
+              <div className="space-y-1 px-5 pb-6 pt-3">
+                {LINKS.map((l) =>
+                  l.isRoute ? (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[44px] items-center justify-between rounded-xl px-4 py-3 text-[15px] font-extrabold text-pine-900 transition-colors hover:bg-pine-100 active:scale-[0.99]"
+                    >
+                      {l.label}
+                      <ArrowRight size={16} className="text-terra-500" />
+                    </Link>
+                  ) : (
+                    <a
+                      key={l.to}
+                      href={l.to}
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[44px] items-center justify-between rounded-xl px-4 py-3 text-[15px] font-extrabold text-pine-900 transition-colors hover:bg-pine-100 active:scale-[0.99]"
+                    >
+                      {l.label}
+                      <ArrowRight size={16} className="text-terra-500" />
+                    </a>
+                  ),
+                )}
+                {isAuthenticated ? (
                   <Link
-                    key={l.to}
-                    to={l.to}
+                    to="/profile"
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-extrabold text-pine-900 transition-colors hover:bg-pine-100"
+                    className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl border border-pine-800/25 py-3 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900 active:scale-[0.99]"
                   >
-                    {l.label}
-                    <ArrowRight size={16} className="text-terra-500" />
+                    My Profile ({firstName})
                   </Link>
                 ) : (
-                  <a
-                    key={l.to}
-                    href={l.to}
+                  <Link
+                    to="/login"
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[15px] font-extrabold text-pine-900 transition-colors hover:bg-pine-100"
+                    className="mt-2 flex min-h-[44px] items-center justify-center rounded-xl border border-pine-800/25 py-3 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900 active:scale-[0.99]"
                   >
-                    {l.label}
-                    <ArrowRight size={16} className="text-terra-500" />
-                  </a>
-                ),
-              )}
-              {isAuthenticated ? (
-                <Link
-                  to="/profile"
-                  onClick={() => setOpen(false)}
-                  className="mt-2 flex items-center justify-center rounded-xl border border-pine-800/25 py-3.5 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900"
-                >
-                  My Profile ({firstName})
-                </Link>
-              ) : (
-                <Link
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="mt-2 flex items-center justify-center rounded-xl border border-pine-800/25 py-3.5 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900"
-                >
-                  Log In
-                </Link>
-              )}
-            </div>
-          </div>
-        )}
+                    Log In
+                  </Link>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   )

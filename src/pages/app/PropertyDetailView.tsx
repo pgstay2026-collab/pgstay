@@ -140,7 +140,7 @@ export default function PropertyDetailView() {
         <BrushstrokeAccent variant="wash" color="sage" className="w-full h-full" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-6 pb-24 lg:pt-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 pt-6 pb-36 lg:pb-24 lg:pt-8">
         
         {/* ————— 1. TOP BAR & PROPERTY HEADER ————— */}
         <div className="flex flex-col gap-4">

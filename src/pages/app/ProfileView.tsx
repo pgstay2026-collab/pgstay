@@ -511,7 +511,7 @@ export default function ProfileView() {
                   </div>
 
                   <dl className="mt-6 space-y-4 text-[13.5px]">
-                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <User size={15} className="text-[#78867E]" />
                         <span>Full Name</span>
@@ -521,7 +521,7 @@ export default function ProfileView() {
                       </dd>
                     </div>
 
-                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <Mail size={15} className="text-[#78867E]" />
                         <span>Email Address</span>
@@ -531,7 +531,7 @@ export default function ProfileView() {
                       </dd>
                     </div>
 
-                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <GraduationCap size={15} className="text-[#78867E]" />
                         <span>College</span>
@@ -541,7 +541,7 @@ export default function ProfileView() {
                       </dd>
                     </div>
 
-                    <div className="grid grid-cols-[140px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[140px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <MapPin size={15} className="text-[#78867E]" />
                         <span>Location</span>
@@ -601,7 +601,7 @@ export default function ProfileView() {
                   </div>
 
                   <dl className="mt-5 space-y-4 text-[13.5px]">
-                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <IndianRupee size={15} className="text-[#78867E]" />
                         <span>Budget Range</span>
@@ -611,7 +611,7 @@ export default function ProfileView() {
                       </dd>
                     </div>
 
-                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <BedDouble size={15} className="text-[#78867E]" />
                         <span>Preferred Sharing</span>
@@ -621,7 +621,7 @@ export default function ProfileView() {
                       </dd>
                     </div>
 
-                    <div className="grid grid-cols-[150px_1fr] items-center gap-2">
+                    <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-2">
                       <dt className="flex items-center gap-2.5 text-[#5C6A62]">
                         <Utensils size={15} className="text-[#78867E]" />
                         <span>Food Preference</span>

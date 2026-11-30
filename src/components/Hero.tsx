@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import {
   ArrowRight,
   ChevronDown,
@@ -28,8 +28,16 @@ const TRUST_ITEMS = [
 
 export default function Hero() {
   const navigate = useNavigate()
+  const sectionRef = useRef<HTMLElement>(null)
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('Hyderabad')
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const imageParallaxY = useTransform(scrollYProgress, [0, 1], [0, 36])
+  const blobParallaxY = useTransform(scrollYProgress, [0, 1], [0, -24])
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault()
@@ -42,17 +50,19 @@ export default function Hero() {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
-      className="relative bg-[#F7F7F3] pt-28 sm:pt-32 lg:pt-36"
+      className="relative bg-[#F7F7F3] pt-24 sm:pt-32 lg:pt-36"
     >
       {/* Top-right soft sage organic circles contained within Hero */}
-      <div
+      <motion.div
+        style={{ y: blobParallaxY }}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-24 right-[8%] h-[420px] w-[420px] rounded-full bg-[#DCE6DF]/55" />
-        <div className="absolute top-14 -right-24 h-[520px] w-[520px] rounded-full bg-[#E4ECE6]/70" />
-      </div>
+        <div className="absolute -top-24 right-[8%] h-[320px] w-[320px] rounded-full bg-[#DCE6DF]/55 sm:h-[420px] sm:w-[420px]" />
+        <div className="absolute top-14 -right-24 h-[380px] w-[380px] rounded-full bg-[#E4ECE6]/70 sm:h-[520px] sm:w-[520px]" />
+      </motion.div>
 
       {/* Main Hero Grid */}
       <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 pb-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-4 lg:pb-12">
@@ -74,7 +84,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="mt-6 font-sans text-[2.75rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#1C2E24] sm:text-[3.75rem] lg:text-[4.45rem]"
+            className="mt-5 font-sans text-[2.25rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1C2E24] sm:mt-6 sm:text-[3.75rem] lg:text-[4.45rem]"
           >
             Your Perfect
             <br />
@@ -180,6 +190,7 @@ export default function Hero() {
 
         {/* ————— RIGHT COLUMN : ARCHITECTURAL IMAGE ————— */}
         <motion.div
+          style={{ y: imageParallaxY }}
           initial={{ opacity: 0, scale: 0.97, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.12 }}

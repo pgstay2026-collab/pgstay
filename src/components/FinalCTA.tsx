@@ -12,26 +12,23 @@ export default function FinalCTA() {
         transition={{ duration: 0.55 }}
         className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1E3529] shadow-[0_24px_60px_-20px_rgba(18,43,32,0.4)]"
       >
-        {/* Right-side architectural image + smooth blend */}
+        {/* Right-side architectural courtyard image + smooth blend */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] md:block"
+          className="pointer-events-none absolute inset-0 md:inset-y-0 md:left-auto md:right-0 md:w-[58%]"
         >
-          {/* Soft sage circle accent behind building */}
-          <div className="absolute -bottom-16 left-6 h-[340px] w-[340px] rounded-full bg-[#2A4939]/65" />
-
           <img
-            src="/images/hero-building.jpg"
+            src="/images/cta-residence.jpg"
             alt=""
-            className="h-full w-full object-cover object-center opacity-95"
+            className="h-full w-full object-cover object-center opacity-25 md:opacity-95"
           />
 
-          {/* Left gradient blending image seamlessly into #1E3529 */}
-          <div className="absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-[#1E3529] via-[#1E3529]/80 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1E3529]/75 to-transparent" />
+          {/* Left & mobile gradient blending image seamlessly into #1E3529 */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1E3529] via-[#1E3529]/85 to-[#1E3529]/40 md:via-[#1E3529]/75 md:to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1E3529]/80 to-transparent" />
 
           {/* Top-right handwritten-style accent */}
-          <div className="absolute right-8 top-6 -rotate-3 text-right font-sans text-[15px] font-bold italic leading-snug tracking-tight text-[#1C2E24]/85 lg:right-10 lg:top-7 lg:text-[17px]">
+          <div className="absolute right-8 top-6 hidden -rotate-3 text-right font-sans text-[15px] font-bold italic leading-snug tracking-tight text-white/90 drop-shadow-sm md:block lg:right-10 lg:top-7 lg:text-[17px]">
             <p>Stay Closer.</p>
             <p>Dream Bigger.</p>
           </div>

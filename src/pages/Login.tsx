@@ -857,7 +857,7 @@ export default function Login() {
                           onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                           onPaste={handleOtpPaste}
                           aria-label={`OTP digit ${idx + 1}`}
-                          className={`h-14 w-14 rounded-2xl border bg-white text-center text-xl font-extrabold text-[#1C2E24] shadow-xs transition-colors focus:outline-none ${
+                          className={`h-12 w-12 sm:h-14 sm:w-14 rounded-2xl border bg-white text-center text-xl font-extrabold text-[#1C2E24] shadow-xs transition-colors focus:outline-none ${
                             errors.otp
                               ? 'border-red-500'
                               : digit

@@ -236,8 +236,76 @@ export default function CompareView() {
               })}
             </div>
 
-            {/* Clean Side-by-Side Comparison Matrix (4 scannable rows) */}
-            <div className="overflow-x-auto rounded-3xl border border-[#E5EAE6] bg-white shadow-xs">
+            {/* Mobile-Native Stacked Comparison (320px–767px, zero horizontal scroll) */}
+            <div className="space-y-4 md:hidden">
+              {[
+                {
+                  title: 'Monthly Cost',
+                  icon: IndianRupee,
+                  render: (s: Stay) => `₹${s.price.toLocaleString('en-IN')}/mo · ₹5k deposit`,
+                },
+                {
+                  title: 'Room & Facilities',
+                  icon: BedDouble,
+                  render: (s: Stay) => `${s.roomOptions} · ${s.wifi.split(' ').slice(0, 2).join(' ')} Wi-Fi`,
+                },
+                {
+                  title: 'Getting to Campus',
+                  icon: MapPin,
+                  render: (s: Stay) => `${s.distance} km · ~${s.commute.walkMinutes} min walk`,
+                },
+                {
+                  title: 'Food & Meals',
+                  icon: UtensilsCrossed,
+                  render: (s: Stay) => s.food,
+                },
+              ].map(({ title, icon: Icon, render }) => (
+                <div
+                  key={title}
+                  className="rounded-2xl border border-[#E5EAE6] bg-white p-4 shadow-xs"
+                >
+                  <div className="flex items-center gap-2 border-b border-[#EDF1EE] pb-2.5">
+                    <div className="flex size-7 items-center justify-center rounded-lg bg-[#EEF3EE] text-[#223D2F]">
+                      <Icon size={14} />
+                    </div>
+                    <h3 className="text-[13px] font-extrabold text-[#1C2E24]">
+                      {title}
+                    </h3>
+                  </div>
+
+                  <div className="mt-3 space-y-2.5">
+                    {comparedStays.map((stay) => {
+                      const isBest = stay.id === bestValueId
+                      return (
+                        <div
+                          key={stay.id}
+                          className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 ${
+                            isBest ? 'bg-[#EEF5EF]' : 'bg-[#FAFBF9]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-[12px] font-bold text-[#1C2E24]">
+                              {stay.name}
+                            </p>
+                            <p className="text-[12px] font-medium text-[#4F5D55]">
+                              {render(stay)}
+                            </p>
+                          </div>
+                          {isBest && (
+                            <span className="shrink-0 rounded-full bg-[#223D2F] px-2 py-0.5 text-[10px] font-bold text-white">
+                              Best
+                            </span>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Side-by-Side Comparison Matrix (md+) */}
+            <div className="hidden overflow-x-auto rounded-3xl border border-[#E5EAE6] bg-white shadow-xs md:block">
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <tbody>
                   {/* Row 1: Monthly Cost */}

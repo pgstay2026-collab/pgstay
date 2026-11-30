@@ -20,8 +20,8 @@ export default function Logo({ variant = 'dark', markSize = 36, className = '', 
         <path d="M32 36.5 V47.5" stroke="#C4713B" strokeWidth="6" strokeLinecap="round" />
       </svg>
       <span className="flex flex-col leading-none">
-        <span className={`font-stencil text-[1.55rem] tracking-[0.06em] ${word}`}>YAHIN</span>
-        <span className={`mt-1 text-[0.55rem] font-extrabold uppercase tracking-[0.32em] ${sub}`}>Stay near MRU</span>
+        <span className={`font-stencil text-[1.25rem] sm:text-[1.55rem] tracking-[0.06em] ${word}`}>YAHIN</span>
+        <span className={`mt-0.5 sm:mt-1 text-[0.5rem] sm:text-[0.55rem] font-extrabold uppercase tracking-[0.26em] sm:tracking-[0.32em] ${sub}`}>Stay near MRU</span>
       </span>
     </a>
   )
