@@ -161,7 +161,8 @@ export default function CompareView() {
                 return (
                   <div
                     key={stay.id}
-                    className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white p-3.5 transition-all duration-300 hover:-translate-y-0.5 ${
+                    onClick={() => navigate(`/property/${stay.id}`)}
+                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl bg-white p-3.5 transition-all duration-300 hover:-translate-y-0.5 ${
                       isBest
                         ? 'border-2 border-[#223D2F] shadow-[0_16px_40px_-14px_rgba(34,61,47,0.22)]'
                         : 'border border-[#E5EAE6] shadow-xs hover:shadow-md'
@@ -181,7 +182,10 @@ export default function CompareView() {
                       )}
                       <button
                         type="button"
-                        onClick={() => toggleCompare(stay.id)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleCompare(stay.id)
+                        }}
                         aria-label={`Remove ${stay.name} from compare`}
                         className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-xs transition-colors hover:bg-black/65"
                       >

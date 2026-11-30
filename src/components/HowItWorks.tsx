@@ -42,13 +42,13 @@ export default function HowItWorks() {
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
 
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, -2]), {
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-18, -4]), {
     stiffness: 180,
-    damping: 22,
+    damping: 20,
   })
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, 1]), {
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, 2]), {
     stiffness: 180,
-    damping: 22,
+    damping: 20,
   })
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -193,10 +193,10 @@ export default function HowItWorks() {
             style={{
               rotateX,
               rotateY,
-              rotateZ: 1.5,
+              rotateZ: 2.5,
               transformStyle: 'preserve-3d',
             }}
-            className="relative z-10 rounded-[1.85rem] border border-[#DCE5DD] bg-white p-4 shadow-[14px_26px_55px_-14px_rgba(20,40,30,0.22),-3px_2px_0_#E3EAE4]"
+            className="relative z-10 rounded-[1.85rem] border border-[#DCE5DD] bg-white p-4 shadow-[18px_32px_64px_-14px_rgba(18,43,32,0.28),-6px_4px_0_#DCE5DD,-10px_8px_0_#CFDAD1]"
           >
             {/* Mini Search Bar */}
             <div className="flex items-center justify-between gap-2 rounded-full border border-[#E5EAE6] bg-[#FAFBF9] px-3.5 py-2 text-[12px]">
@@ -284,8 +284,8 @@ export default function HowItWorks() {
 
             {/* Floating 3D Parallax Badge */}
             <div
-              style={{ transform: 'translateZ(36px)' }}
-              className="relative z-20 -mt-3 ml-auto mr-1 inline-flex items-center gap-2.5 rounded-2xl border border-[#DCE5DD] bg-[#EEF3EE] px-4 py-2.5 shadow-[8px_16px_32px_-10px_rgba(20,40,30,0.22)] sm:absolute sm:-bottom-5 sm:-right-6 sm:mt-0"
+              style={{ transform: 'translateZ(52px)' }}
+              className="relative z-20 -mt-3 ml-auto mr-1 inline-flex items-center gap-2.5 rounded-2xl border border-[#DCE5DD] bg-[#EEF3EE] px-4 py-2.5 shadow-[12px_22px_40px_-10px_rgba(18,43,32,0.28)] sm:absolute sm:-bottom-5 sm:-right-6 sm:mt-0"
             >
               <GraduationCap size={20} className="text-[#223D2F]" />
               <div className="text-[12px] font-bold leading-tight text-[#1C2E24]">

@@ -253,26 +253,26 @@ export default function PropertyDetailView() {
           {/* ————— LEFT MAIN AREA (8 COLS) ————— */}
           <div className="space-y-10 lg:col-span-8">
             
-            {/* Key Metrics Strip */}
-            <div className="grid grid-cols-2 gap-4 border-y border-[#F0EBE2] py-5 sm:grid-cols-4">
-              <div>
+            {/* Key Metrics Strip (Open editorial hairlines, zero boxes) */}
+            <div className="grid grid-cols-2 gap-y-5 border-y border-[#E3E7E2] py-5 sm:grid-cols-4 sm:divide-x sm:divide-[#E3E7E2]">
+              <div className="sm:pr-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">Campus Distance</p>
-                <p className="mt-1 text-sm font-bold text-[#202722]">{stay.commute.walkMinutes} min walk</p>
+                <p className="mt-1 text-sm font-extrabold text-[#202722]">{stay.commute.walkMinutes} min walk</p>
                 <p className="text-[11px] text-[#727A73]">{stay.distance} km to gate</p>
               </div>
-              <div>
+              <div className="sm:px-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">Meals Included</p>
-                <p className="mt-1 text-sm font-bold text-[#202722]">{stay.food}</p>
+                <p className="mt-1 text-sm font-extrabold text-[#202722]">{stay.food}</p>
                 <p className="text-[11px] text-[#727A73]">Mess on premises</p>
               </div>
-              <div>
+              <div className="sm:px-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">High-Speed Wi-Fi</p>
-                <p className="mt-1 text-sm font-bold text-[#202722]">{stay.wifi.split(' ')[0]} Fiber</p>
+                <p className="mt-1 text-sm font-extrabold text-[#202722]">{stay.wifi.split(' ')[0]} Fiber</p>
                 <p className="text-[11px] text-[#727A73]">Exam-ready speed</p>
               </div>
-              <div>
+              <div className="sm:pl-5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">Bathroom</p>
-                <p className="mt-1 text-sm font-bold text-[#202722]">{stay.bathroom}</p>
+                <p className="mt-1 text-sm font-extrabold text-[#202722]">{stay.bathroom}</p>
                 <p className="text-[11px] text-[#727A73]">Hot water geyser</p>
               </div>
             </div>
@@ -282,21 +282,21 @@ export default function PropertyDetailView() {
               <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
                 About the property
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#727A73] sm:text-base sm:leading-8 font-normal">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#5C6A62] sm:text-[15.5px] sm:leading-7">
                 {stay.description}
               </p>
             </div>
 
-            {/* Available Room Tiers (Interactive Selection) */}
-            <div>
-              <div className="flex items-baseline justify-between mb-4">
+            {/* Room Type Segmented Selector (Clean pill bar, no stacked boxes) */}
+            <div className="border-t border-[#E3E7E2] pt-8">
+              <div className="mb-4 flex items-baseline justify-between">
                 <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
                   Select your room type
                 </h2>
-                <span className="text-xs font-semibold text-[#727A73]">Tap to calibrate pricing</span>
+                <span className="text-xs font-semibold text-[#727A73]">Tap to update price</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-1.5 rounded-2xl bg-[#EAECE6] p-1.5 sm:grid-cols-3">
                 {stay.roomTiers.map((tier) => {
                   const isSelected = selectedTier.id === tier.id
                   return (
@@ -304,59 +304,47 @@ export default function PropertyDetailView() {
                       key={tier.id}
                       type="button"
                       onClick={() => setSelectedTier(tier)}
-                      className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
+                      className={`flex items-center justify-between rounded-xl px-4 py-3 text-left transition-all ${
                         isSelected
-                          ? 'border-[#284B3C] bg-[#E8EFE8]/70 shadow-xs'
-                          : 'border-[#F0EBE2] bg-white hover:border-[#284B3C]/30'
+                          ? 'bg-white text-[#1C2E24] shadow-sm'
+                          : 'text-[#5C6A62] hover:text-[#1C2E24]'
                       }`}
                     >
                       <div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#D97757]">
-                            {tier.type}
-                          </span>
-                          {isSelected && (
-                            <span className="flex size-5 items-center justify-center rounded-full bg-[#284B3C] text-white">
-                              <Check size={12} strokeWidth={3} />
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-1 text-sm font-bold text-[#202722]">{tier.name}</p>
-                        <p className="mt-0.5 text-xs text-[#727A73]">{tier.bath}</p>
+                        <p className="text-[13px] font-extrabold">{tier.name}</p>
+                        <p className="text-[11px] text-[#727A73]">{tier.bath}</p>
                       </div>
-
-                      <div className="mt-4 border-t border-[#F0EBE2] pt-3">
-                        <span className="font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
+                      <div className="text-right">
+                        <span className="text-[15px] font-extrabold text-[#284B3C]">
                           ₹{tier.price.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs font-semibold text-[#727A73]"> / mo</span>
+                        <span className="block text-[10px] text-[#727A73]">/mo</span>
                       </div>
                     </button>
                   )
                 })}
               </div>
+
+              <p className="mt-3.5 inline-flex items-center gap-2 text-xs text-[#5C6A62]">
+                <Sparkles className="size-3.5 text-[#284B3C] shrink-0" />
+                <span>
+                  Predominantly MRU Engineering, Law &amp; Design students • Verified quiet study hours
+                </span>
+              </p>
             </div>
 
-            {/* Community & Vibe Badge */}
-            <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-[#E8EFE8]/70 border border-[#284B3C]/15 text-xs text-[#202722]">
-              <Sparkles className="size-4 text-[#284B3C] shrink-0" />
-              <span>
-                <strong>Student Culture:</strong> Predominantly MRU Engineering, Law & Design students • Verified quiet study hours
-              </span>
-            </div>
-
-            {/* Visual Facilities & Highlights Grid (Icon-first, low reading burden) */}
-            <div className="space-y-4">
+            {/* Open Facilities List (No card boxes around each facility) */}
+            <div className="border-t border-[#E3E7E2] pt-8">
               <div className="flex items-center justify-between">
                 <h2 className="font-['Allerta_Stencil',sans-serif] text-2xl text-[#202722]">
                   Facilities &amp; Perks
                 </h2>
-                <span className="rounded-full bg-[#E8EFE8] px-3 py-1 text-[11px] font-bold text-[#284B3C]">
+                <span className="text-xs font-bold text-[#284B3C]">
                   Zero Brokerage
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
                 {[
                   { icon: Wifi, label: 'High-Speed Wi-Fi', value: stay.wifi.split(' ').slice(0, 2).join(' ') },
                   { icon: UtensilsCrossed, label: 'Daily Meals', value: stay.food },
@@ -365,102 +353,87 @@ export default function PropertyDetailView() {
                   { icon: Zap, label: 'Power Backup', value: '24/7 DG & UPS' },
                   { icon: Cctv, label: 'Security', value: 'CCTV & Biometric' },
                 ].map(({ icon: Icon, label, value }) => (
-                  <div
-                    key={label}
-                    className="flex items-center gap-3 rounded-2xl border border-[#F0EBE2] bg-white p-3.5 shadow-xs"
-                  >
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE8] text-[#284B3C]">
+                  <div key={label} className="flex items-center gap-3.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E1EAE2] text-[#223D2F]">
                       <Icon size={18} />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold text-[#727A73]">{label}</p>
-                      <p className="truncate text-[13px] font-bold text-[#202722]">{value}</p>
+                      <p className="truncate text-[13.5px] font-bold text-[#202722]">{value}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Visual Commute & Dining Strip */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {/* Commute Card */}
-              <div className="rounded-3xl border border-[#F0EBE2] bg-white p-5 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#284B3C]">
-                    <MapPin size={14} className="text-[#D97757]" />
-                    Campus Commute
-                  </span>
-                  <span className="rounded-full bg-[#E8EFE8] px-2.5 py-0.5 text-[11px] font-bold text-[#284B3C]">
-                    {stay.distance} km
-                  </span>
+            {/* Open Commute & Dining Split (Border-top editorial layout, zero nested boxes) */}
+            <div className="grid grid-cols-1 gap-8 border-t border-[#E3E7E2] pt-8 sm:grid-cols-2">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#284B3C]">
+                  <MapPin size={14} className="text-[#D97757]" />
+                  <span>Campus Commute · {stay.distance} km</span>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2.5 rounded-2xl bg-[#F7F7F3] p-3">
-                    <Footprints size={18} className="text-[#284B3C]" />
+                <div className="mt-4 flex items-center gap-8">
+                  <div className="flex items-center gap-2.5">
+                    <Footprints size={20} className="text-[#284B3C]" />
                     <div>
-                      <p className="text-[13px] font-extrabold text-[#202722]">{stay.commute.walkMinutes} min</p>
-                      <p className="text-[11px] text-[#727A73]">Walk</p>
+                      <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.walkMinutes} min</p>
+                      <p className="text-[11.5px] text-[#727A73]">Walk</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2.5 rounded-2xl bg-[#F7F7F3] p-3">
-                    <Bike size={18} className="text-[#D97757]" />
+                  <div className="flex items-center gap-2.5">
+                    <Bike size={20} className="text-[#D97757]" />
                     <div>
-                      <p className="text-[13px] font-extrabold text-[#202722]">{stay.commute.cycleMinutes} min</p>
-                      <p className="text-[11px] text-[#727A73]">Cycle / Auto</p>
+                      <p className="text-[15px] font-extrabold text-[#202722]">{stay.commute.cycleMinutes} min</p>
+                      <p className="text-[11.5px] text-[#727A73]">Cycle / Auto</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Dining Card */}
-              <div className="rounded-3xl border border-[#F0EBE2] bg-white p-5 shadow-xs">
-                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D97757]">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D97757]">
                   <UtensilsCrossed size={14} />
-                  <span>Dining Hours</span>
+                  <span>Dining Hours · {stay.dining.plan}</span>
                 </div>
-                <p className="mt-2.5 text-[14px] font-extrabold text-[#202722]">
-                  {stay.dining.plan}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-3.5 space-y-1.5">
                   {stay.dining.schedule.split('·').map((slot) => (
-                    <span
+                    <p
                       key={slot}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#F7F7F3] px-2.5 py-1 text-[11px] font-semibold text-[#202722]"
+                      className="flex items-center gap-2 text-[13px] font-semibold text-[#202722]"
                     >
-                      <Clock size={11} className="text-[#284B3C]" />
-                      {slot.trim()}
-                    </span>
+                      <Clock size={13} className="text-[#284B3C] shrink-0" />
+                      <span>{slot.trim()}</span>
+                    </p>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Compact House Rules Pills */}
-            <div>
+            {/* Open House Guidelines List */}
+            <div className="border-t border-[#E3E7E2] pt-8">
               <h2 className="font-['Allerta_Stencil',sans-serif] text-xl text-[#202722]">
                 House Guidelines
               </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <ul className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {stay.rules.map((rule, idx) => (
-                  <span
+                  <li
                     key={idx}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F0EBE2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#202722]"
+                    className="flex items-center gap-2.5 text-[13px] font-medium text-[#3F4F45]"
                   >
-                    <ShieldCheck size={13} className="text-[#284B3C]" />
-                    {rule}
-                  </span>
+                    <ShieldCheck size={15} className="shrink-0 text-[#284B3C]" />
+                    <span>{rule}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
           </div>
 
-          {/* ————— RIGHT SUPPORTING AREA (4 COLS / STICKY DESKTOP) ————— */}
+          {/* ————— RIGHT SUPPORTING AREA (SINGLE UNIFIED STICKY CARD) ————— */}
           <aside className="lg:col-span-4">
-            <div className="sticky top-28 space-y-6">
-              
-              {/* Primary Pricing Card */}
-              <div className="overflow-hidden rounded-3xl border border-[#F0EBE2] bg-white p-7 shadow-[0_8px_30px_-12px_rgba(32,39,34,0.08)]">
+            <div className="sticky top-28">
+              <div className="overflow-hidden rounded-3xl border border-[#E5EAE6] bg-white p-7 shadow-[0_12px_40px_-14px_rgba(20,40,30,0.12)]">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">
                     Selected Room · {selectedTier.name}
@@ -473,10 +446,9 @@ export default function PropertyDetailView() {
                   </div>
                 </div>
 
-                {/* Direct Price Guarantee */}
-                <div className="mt-4 flex items-center gap-2 border-t border-[#F0EBE2] pt-4 text-xs font-semibold text-[#202722]">
+                <div className="mt-4 flex items-center gap-2 border-t border-[#EDF1EE] pt-4 text-xs font-semibold text-[#202722]">
                   <ShieldCheck size={16} className="text-[#284B3C]" />
-                  <span>Zero Broker Commission • Direct Caretaker Price</span>
+                  <span>Zero Broker Commission • Direct Price</span>
                 </div>
 
                 <div className="mt-6 space-y-3">
@@ -499,20 +471,14 @@ export default function PropertyDetailView() {
                   </button>
                 </div>
 
-                <p className="mt-4 text-center text-[11px] text-[#727A73]">
-                  Direct student booking with no middlemen.
-                </p>
-              </div>
-
-              {/* Property Manager Card */}
-              <div className="rounded-3xl border border-[#F0EBE2] bg-white p-6 shadow-xs">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#727A73]">
-                  On-Site Caretaker
-                </p>
-                <div className="mt-2 flex items-center justify-between">
+                {/* Integrated On-Site Caretaker Row (No separate stacked box) */}
+                <div className="mt-6 flex items-center justify-between border-t border-[#EDF1EE] pt-5">
                   <div>
-                    <p className="text-sm font-bold text-[#202722]">{stay.manager.name}</p>
-                    <p className="text-xs text-[#727A73]">{stay.manager.hours}</p>
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#727A73]">
+                      On-Site Caretaker
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#202722]">{stay.manager.name}</p>
+                    <p className="text-[11.5px] text-[#727A73]">{stay.manager.hours}</p>
                   </div>
                   <a
                     href={`tel:${stay.manager.phone.replace(/\s+/g, '')}`}
@@ -523,7 +489,6 @@ export default function PropertyDetailView() {
                   </a>
                 </div>
               </div>
-
             </div>
           </aside>
         </div>

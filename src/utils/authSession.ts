@@ -39,7 +39,10 @@ export function setAuthSession(session: Omit<AuthSession, 'token' | 'loggedInAt'
 export function clearAuthSession(): void {
   try {
     localStorage.removeItem(AUTH_KEY)
+    localStorage.removeItem('yahin_user_profile_v2')
+    localStorage.removeItem('yahin_stay_preferences_v2')
     window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: null }))
+    window.dispatchEvent(new CustomEvent('yahin_user_profile_updated'))
   } catch {
     // noop
   }

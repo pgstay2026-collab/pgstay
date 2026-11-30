@@ -264,10 +264,16 @@ export default function MapView() {
       {/* Selected Hostel Bottom Preview Card */}
       {selectedStay && (
         <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 px-4">
-          <div className="pointer-events-auto relative mx-auto flex max-w-lg items-center gap-4 rounded-3xl border border-[#DCE5DD] bg-white p-3.5 shadow-[0_20px_50px_-12px_rgba(18,43,32,0.3)]">
+          <div
+            onClick={() => navigate(`/property/${selectedStay.id}`)}
+            className="pointer-events-auto relative mx-auto flex max-w-lg cursor-pointer items-center gap-4 rounded-3xl border border-[#DCE5DD] bg-white p-3.5 shadow-[0_20px_50px_-12px_rgba(18,43,32,0.3)] transition-transform hover:-translate-y-0.5"
+          >
             <button
               type="button"
-              onClick={() => setSelectedStay(null)}
+              onClick={(e) => {
+                e.stopPropagation()
+                setSelectedStay(null)
+              }}
               aria-label="Close preview"
               className="absolute right-3 top-3 flex size-7 items-center justify-center rounded-full bg-[#F2F5F2] text-[#4F5D55] hover:text-[#1C2E24]"
             >

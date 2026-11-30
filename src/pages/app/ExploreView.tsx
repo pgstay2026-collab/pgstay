@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -69,6 +69,7 @@ const SORT_OPTIONS: Array<{ label: string; value: SortOption }> = [
 ]
 
 export default function ExploreView() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [selectedType, setSelectedType] = useState<'all' | StayType>('all')
@@ -525,7 +526,8 @@ export default function ExploreView() {
               return (
                 <article
                   key={stay.id}
-                  className="group relative flex flex-col bg-white rounded-3xl border border-[#F0EBE2] overflow-hidden shadow-[0_4px_20px_-10px_rgba(32,39,34,0.06)] hover:border-[#284B3C]/30 transition-all hover:shadow-[0_8px_30px_-12px_rgba(40,75,60,0.12)]"
+                  onClick={() => navigate(`/property/${stay.id}`)}
+                  className="group relative flex cursor-pointer flex-col bg-white rounded-3xl border border-[#F0EBE2] overflow-hidden shadow-[0_4px_20px_-10px_rgba(32,39,34,0.06)] hover:border-[#284B3C]/30 transition-all hover:shadow-[0_8px_30px_-12px_rgba(40,75,60,0.12)]"
                 >
                   {/* Media Container */}
                   <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#E8EFE8]">

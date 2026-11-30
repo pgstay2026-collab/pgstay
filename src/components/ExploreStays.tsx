@@ -264,7 +264,8 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
               return (
                 <article
                   key={stay.id}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-[#F0EBE2] bg-white shadow-xs hover:border-[#284B3C]/35 hover:shadow-md transition-all duration-300"
+                  onClick={() => navigate(`/property/${stay.id}`)}
+                  className="group cursor-pointer flex flex-col overflow-hidden rounded-3xl border border-[#F0EBE2] bg-white shadow-xs hover:border-[#284B3C]/35 hover:shadow-md transition-all duration-300"
                 >
                   {/* Photo Container with Verified & Walk Badges */}
                   <div className="relative h-48 overflow-hidden bg-[#E8EFE8]">
@@ -294,7 +295,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                     {/* Save to Shortlist Heart */}
                     <button
                       type="button"
-                      onClick={() => toggleShortlist(stay.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleShortlist(stay.id)
+                      }}
                       aria-pressed={saved}
                       aria-label={saved ? 'Remove from shortlist' : 'Save to shortlist'}
                       className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/40 backdrop-blur-md transition-all hover:scale-110 hover:bg-black/60"
@@ -358,9 +362,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                               <button
                                 key={tier.id}
                                 type="button"
-                                onClick={() =>
+                                onClick={(e) => {
+                                  e.stopPropagation()
                                   setActiveTierByStay((prev) => ({ ...prev, [stay.id]: tier.id }))
-                                }
+                                }}
                                 className={`p-1.5 rounded-xl text-left border transition-all ${
                                   isTierSelected
                                     ? 'bg-[#E8EFE8] border-[#284B3C] ring-1 ring-[#284B3C]'
@@ -400,7 +405,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
                     <div className="mt-auto pt-3 flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleCompare(stay.id, stay.name)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          handleCompare(stay.id, stay.name)
+                        }}
                         aria-pressed={inCompare}
                         className={`flex-1 h-9 rounded-xl border text-[11px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 ${
                           inCompare
@@ -413,7 +421,10 @@ export default function ExploreStays({ compare, toggleCompare, shortlist, toggle
 
                       <button
                         type="button"
-                        onClick={() => onContact(stay)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onContact(stay)
+                        }}
                         className="flex-1 h-9 rounded-xl bg-[#284B3C] hover:bg-[#203D32] text-white text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1 shadow-xs"
                       >
                         <KeyRound size={12} />

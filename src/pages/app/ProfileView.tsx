@@ -10,8 +10,10 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  Compass,
   GraduationCap,
   Heart,
+  Home,
   IndianRupee,
   LogOut,
   Mail,
@@ -234,6 +236,26 @@ export default function ProfileView() {
             )
           })}
         </nav>
+
+        {/* Quick Site Navigation */}
+        <div className="mt-5 border-t border-[#EAECE7] pt-4 space-y-1">
+          <Link
+            to="/"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-[#4F5D55] transition-colors hover:bg-[#EFEFE9] hover:text-[#1C2E24]"
+          >
+            <Home size={18} strokeWidth={1.8} className="text-[#5C6A62]" />
+            <span>Home</span>
+          </Link>
+          <Link
+            to="/explore"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-[#4F5D55] transition-colors hover:bg-[#EFEFE9] hover:text-[#1C2E24]"
+          >
+            <Compass size={18} strokeWidth={1.8} className="text-[#5C6A62]" />
+            <span>Explore Stays</span>
+          </Link>
+        </div>
       </div>
 
       {/* Need Help Card */}
@@ -924,7 +946,10 @@ export default function ProfileView() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate('/login')}
+                    onClick={() => {
+                      clearAuthSession()
+                      navigate('/login', { replace: true })
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-4 py-2 text-[13px] font-bold text-red-600 hover:bg-red-100"
                   >
                     <LogOut size={14} />

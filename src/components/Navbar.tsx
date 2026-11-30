@@ -157,13 +157,23 @@ export default function Navbar() {
                   </a>
                 ),
               )}
-              <Link
-                to="/login"
-                onClick={() => setOpen(false)}
-                className="mt-2 flex items-center justify-center rounded-xl border border-pine-800/25 py-3.5 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900"
-              >
-                Log In
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  to="/profile"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 flex items-center justify-center rounded-xl border border-pine-800/25 py-3.5 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900"
+                >
+                  My Profile ({firstName})
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 flex items-center justify-center rounded-xl border border-pine-800/25 py-3.5 text-[14px] font-extrabold uppercase tracking-[0.1em] text-pine-900"
+                >
+                  Log In
+                </Link>
+              )}
             </div>
           </div>
         )}
