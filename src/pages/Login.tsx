@@ -800,7 +800,25 @@ export default function Login() {
                           className="mt-0.5 size-4 rounded border-[#D5DDD7] accent-[#223D2F]"
                         />
                         <span className="text-[12.5px] leading-snug text-[#5C6A62]">
-                          I agree to the PGStay student community guidelines &amp; privacy policy.
+                          I agree to the PGStay{' '}
+                          <Link
+                            to="/legal/terms"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-bold text-[#223D2F] underline underline-offset-2"
+                          >
+                            terms
+                          </Link>{' '}
+                          &amp;{' '}
+                          <Link
+                            to="/legal/privacy"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-bold text-[#223D2F] underline underline-offset-2"
+                          >
+                            privacy policy
+                          </Link>
+                          .
                         </span>
                       </label>
                       {errors.terms && (

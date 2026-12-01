@@ -25,6 +25,7 @@ export type CompareState = string[]
 
 const Login = lazy(() => import('./pages/Login'))
 const MapView = lazy(() => import('./pages/app/MapView'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
 
 /** Restores scroll to top on route change (anchor hashes handled by the browser) */
 function ScrollToTop() {
@@ -105,6 +106,22 @@ export default function App() {
             element={
               <Suspense fallback={<LoginFallback />}>
                 <MapView />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/legal"
+            element={
+              <Suspense fallback={<LoginFallback />}>
+                <LegalPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/legal/:section"
+            element={
+              <Suspense fallback={<LoginFallback />}>
+                <LegalPage />
               </Suspense>
             }
           />
