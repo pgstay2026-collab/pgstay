@@ -44,7 +44,8 @@ export default function PropertyDetailView() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [stays] = useStays()
-  const stay = stays.find((s) => s.id === id) || stays[0]
+  const foundStay = stays.find((s) => s.id === id)
+  const stay = foundStay || stays[0]
 
   const [savedIds, toggleSave] = useSavedStays()
   const isSaved = savedIds.includes(stay.id)
@@ -136,6 +137,31 @@ export default function PropertyDetailView() {
       return
     }
     setContactModalOpen(true)
+  }
+
+  if (!foundStay) {
+    return (
+      <div className="flex min-h-[calc(100vh-76px)] flex-col items-center justify-center bg-[#F7F7F3] px-5 text-center text-[#1C2E24]">
+        <div className="max-w-md rounded-3xl border border-[#DCE5DD] bg-white p-8 shadow-xs">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#C4713B]">
+            Stay Not Found
+          </p>
+          <h1 className="mt-2.5 text-2xl font-extrabold">
+            We couldn&apos;t find this property
+          </h1>
+          <p className="mt-2 text-sm text-[#5C6A62]">
+            It may have been archived or the link is incorrect. Browse all verified stays near MRU instead.
+          </p>
+          <Link
+            to="/explore"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#223D2F] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#192F24]"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Explore Stays</span>
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (

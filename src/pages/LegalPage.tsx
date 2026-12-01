@@ -48,7 +48,7 @@ const LEGAL_DOCS: Record<LegalSectionId, LegalDocument> = {
         number: '01',
         title: 'Independent Discovery Platform Role',
         summary:
-          'PGStay (YAHIN) operates strictly as a verified student accommodation discovery and enquiry directory.',
+          'PGStay operates strictly as a verified student accommodation discovery and enquiry directory.',
         points: [
           'We do not own, lease, sublet, or physically manage any hostel, PG, or co-living property listed on the platform.',
           'Our role is to surface accurate proximity, amenities, pricing tiers, and direct caretaker contact for verified student residences.',
@@ -415,7 +415,7 @@ export default function LegalPage() {
       {/* Minimal Bottom Strip */}
       <footer className="border-t border-[#E3E7E2] bg-[#FBFBF8] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 text-[12.5px] text-[#5C6A62] sm:flex-row sm:items-center sm:px-8">
-          <p>© 2026 PGStay (YAHIN) · Hyderabad, Telangana</p>
+          <p>© 2026 PGStay · Hyderabad, Telangana</p>
           <div className="flex flex-wrap items-center gap-5 font-semibold">
             <Link to="/" className="hover:text-[#1C2E24]">
               Home

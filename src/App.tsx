@@ -11,12 +11,7 @@ import Footer from './components/Footer'
 import ContactModal from './components/ContactModal'
 import { STAYS, type Stay } from './data/stays'
 import AppShell from './components/AppShell'
-import ExploreView from './pages/app/ExploreView'
-import SavedView from './pages/app/SavedView'
-import CompareView from './pages/app/CompareView'
-import ProfileView from './pages/app/ProfileView'
-import PropertyDetailView from './pages/app/PropertyDetailView'
-
+import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { useSavedStays } from './utils/savedStays'
 import { useComparedStays } from './utils/compareStays'
 import { requestUserLocation } from './utils/geoLocation'
@@ -26,6 +21,12 @@ export type CompareState = string[]
 const Login = lazy(() => import('./pages/Login'))
 const MapView = lazy(() => import('./pages/app/MapView'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
+const ExploreView = lazy(() => import('./pages/app/ExploreView'))
+const SavedView = lazy(() => import('./pages/app/SavedView'))
+const CompareView = lazy(() => import('./pages/app/CompareView'))
+const ProfileView = lazy(() => import('./pages/app/ProfileView'))
+const PropertyDetailView = lazy(() => import('./pages/app/PropertyDetailView'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 /** Restores scroll to top on route change (anchor hashes handled by the browser) */
 function ScrollToTop() {
@@ -73,10 +74,15 @@ function LandingPage() {
   )
 }
 
-function LoginFallback() {
+function PageLoader() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory-100">
-      <p className="font-stencil text-xl text-pine-800">YAHIN</p>
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F7F3]">
+      <div className="flex items-center gap-2.5">
+        <span className="size-2.5 animate-pulse rounded-full bg-[#223D2F]" />
+        <p className="font-sans text-lg font-extrabold tracking-tight text-[#1C2E24]">
+          PGStay
+        </p>
+      </div>
     </div>
   )
 }
@@ -88,55 +94,32 @@ export default function App() {
   }, [])
 
   return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route
-            path="/login"
-            element={
-              <Suspense fallback={<LoginFallback />}>
-                <Login />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/map"
-            element={
-              <Suspense fallback={<LoginFallback />}>
-                <MapView />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/legal"
-            element={
-              <Suspense fallback={<LoginFallback />}>
-                <LegalPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/legal/:section"
-            element={
-              <Suspense fallback={<LoginFallback />}>
-                <LegalPage />
-              </Suspense>
-            }
-          />
-          <Route path="/profile" element={<ProfileView />} />
-          {/* Main Application Shell */}
-          <Route element={<AppShell />}>
-            <Route path="/explore" element={<ExploreView />} />
-            <Route path="/saved" element={<SavedView />} />
-            <Route path="/compare" element={<CompareView />} />
-            <Route path="/property/:id" element={<PropertyDetailView />} />
-          </Route>
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/map" element={<MapView />} />
+              <Route path="/legal" element={<LegalPage />} />
+              <Route path="/legal/:section" element={<LegalPage />} />
+              <Route path="/profile" element={<ProfileView />} />
 
-          <Route path="*" element={<LandingPage />} />
-        </Routes>
-      </BrowserRouter>
-    </MotionConfig>
+              {/* Main Application Shell */}
+              <Route element={<AppShell />}>
+                <Route path="/explore" element={<ExploreView />} />
+                <Route path="/saved" element={<SavedView />} />
+                <Route path="/compare" element={<CompareView />} />
+                <Route path="/property/:id" element={<PropertyDetailView />} />
+              </Route>
+
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </MotionConfig>
+    </ErrorBoundary>
   )
 }

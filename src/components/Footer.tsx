@@ -137,7 +137,7 @@ export default function Footer() {
 
         {/* Bottom Hairline */}
         <div className="mt-8 flex flex-col items-start justify-between gap-4 text-[12px] text-white/55 sm:flex-row sm:items-center">
-          <p>© 2026 PGStay (YAHIN) · Hyderabad, Telangana. All rights reserved.</p>
+          <p>© 2026 PGStay · Hyderabad, Telangana. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link to="/legal/terms" className="transition-colors hover:text-white">
               Terms
