@@ -140,11 +140,12 @@ export default function MapView() {
 
       const icon = L.divIcon({
         className: 'custom-pg-marker',
-        html: `<div style="
+        html: `<button type="button" aria-label="${stay.name} - ${priceShort}" style="
           display:inline-flex;
           align-items:center;
-          gap:4px;
-          padding:5px 10px;
+          justify-content:center;
+          width:58px;
+          height:28px;
           border-radius:9999px;
           font-family:Manrope,sans-serif;
           font-size:12px;
@@ -154,10 +155,10 @@ export default function MapView() {
           border:2px solid ${isSelected ? '#ffffff' : '#1E3529'};
           background:${isSelected ? '#c4713b' : '#1E3529'};
           color:#ffffff;
-          transform:translate(-50%,-50%);
           cursor:pointer;
-        ">${priceShort}</div>`,
-        iconSize: [0, 0],
+        ">${priceShort}</button>`,
+        iconSize: [58, 28],
+        iconAnchor: [29, 14],
       })
 
       const marker = L.marker(coords, { icon })

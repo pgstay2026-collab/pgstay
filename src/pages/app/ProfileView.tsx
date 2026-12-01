@@ -192,7 +192,7 @@ export default function ProfileView() {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
   }
 
-  const SidebarContent = () => (
+  const renderSidebar = () => (
     <div className="flex h-full flex-col justify-between p-5">
       <div>
         {/* Brand */}
@@ -300,7 +300,7 @@ export default function ProfileView() {
       {/* Desktop Left Sidebar */}
       <aside className="hidden w-[250px] shrink-0 border-r border-[#EAECE7] bg-[#FBFBF9] lg:block">
         <div className="sticky top-0 h-screen">
-          <SidebarContent />
+          {renderSidebar()}
         </div>
       </aside>
 
@@ -330,7 +330,7 @@ export default function ProfileView() {
               >
                 <X size={18} />
               </button>
-              <SidebarContent />
+              {renderSidebar()}
             </motion.aside>
           </div>
         )}

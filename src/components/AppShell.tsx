@@ -7,7 +7,6 @@ import { useUserProfile, getInitials } from '../utils/userProfile'
 import { useAuthSession } from '../utils/authSession'
 import { useSavedStays } from '../utils/savedStays'
 import { useComparedStays } from '../utils/compareStays'
-import { BrushstrokeAccent } from './common/BrushstrokeAccent'
 import { CommandPalette } from './common/CommandPalette'
 
 const NAV_ITEMS = [

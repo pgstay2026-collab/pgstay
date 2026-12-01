@@ -19,7 +19,6 @@ import {
   Shirt,
   Bath,
   Maximize2,
-  ArrowRight,
   Sparkles,
   Footprints,
   Navigation,
